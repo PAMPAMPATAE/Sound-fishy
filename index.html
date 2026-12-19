@@ -1,1117 +1,279 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="th">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sounds Fishy! - Party Bluffing Board Game</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ได้เวลาคัพเค้ก! (Muffin Time Online - 200 Cards TH)</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
-  <style>
-    body {
-      font-family: 'Inter', 'Noto Sans Thai', sans-serif;
-      background: radial-gradient(circle at 50% 0%, #0f3460 0%, #071930 60%, #040d1a 100%);
-      color: #f8fafc;
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-    h1, h2, h3, .font-game { font-family: 'Fredoka', 'Noto Sans Thai', sans-serif; }
-    .perspective-1000 { perspective: 1000px; }
-    .card-inner {
-      position: relative; width: 100%; height: 100%; text-align: center;
-      transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
-      transform-style: preserve-3d;
-    }
-    .card-flipped .card-inner { transform: rotateY(180deg); }
-    .card-front, .card-back {
-      position: absolute; width: 100%; height: 100%;
-      -webkit-backface-visibility: hidden; backface-visibility: hidden;
-      border-radius: 1.25rem;
-    }
-    .card-back { transform: rotateY(180deg); }
-    .btn-game { transition: all 0.15s ease; box-shadow: 0 5px 0 rgba(0, 0, 0, 0.35); }
-    .btn-game:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 7px 0 rgba(0, 0, 0, 0.35); }
-    .btn-game:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); }
-    .btn-game:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
-    @keyframes float { 0%, 100% { transform: translateY(0px) rotate(-2deg); } 50% { transform: translateY(-8px) rotate(2deg); } }
-    .animate-float { animation: float 3.5s ease-in-out infinite; }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Kanit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css" />
 </head>
-<body class="relative selection:bg-cyan-400 selection:text-slate-950">
-  <div class="relative z-10 max-w-4xl mx-auto px-4 py-6 sm:py-8 min-h-screen flex flex-col">
-    <header class="flex items-center justify-between gap-3 mb-6 bg-slate-900/70 backdrop-blur-md border border-cyan-500/20 px-4 py-3 rounded-2xl shadow-lg">
-      <div class="flex items-center gap-3 cursor-pointer" onclick="confirmReturnHome()">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shadow-inner text-2xl">🐟</div>
-        <div>
-          <h1 class="text-xl sm:text-2xl font-bold tracking-wide bg-gradient-to-r from-cyan-300 via-sky-200 to-amber-300 bg-clip-text text-transparent">SOUNDS FISHY!</h1>
-          <p class="text-[11px] text-cyan-300/80 font-medium hidden sm:block">Party Bluffing & Trivia Game</p>
-        </div>
-      </div>
-      <div class="flex items-center gap-2">
-        <button id="header-sync-btn" onclick="forceSyncOnlineRoom()" title="Sync latest round" class="hidden px-3 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-300 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
-          <span>🔄</span><span class="hidden sm:inline">Sync</span>
-        </button>
-        <button id="sound-toggle-btn" onclick="toggleSound()" class="p-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-cyan-300 transition"><span id="sound-icon">🔊</span></button>
-        <button id="header-scores-btn" onclick="openModal('scoreboard-modal')" class="hidden px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-300 text-sm font-semibold transition flex items-center gap-1.5">
-          <span>🏆</span><span class="hidden sm:inline">Scores</span>
-        </button>
-        <button onclick="openModal('rules-modal')" class="px-3.5 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 text-sm font-semibold transition flex items-center gap-1.5">
-          <span>❓</span><span>Rules</span>
-        </button>
-      </div>
-    </header>
+<body class="text-zinc-900 min-h-screen flex flex-col">
 
-    <div id="toast-banner" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 hidden transform transition-all duration-300">
-      <div id="toast-content" class="px-5 py-3 rounded-2xl shadow-2xl border font-medium text-sm flex items-center gap-2.5 backdrop-blur-md"></div>
+  <!-- ==================== HEADER ==================== -->
+  <header class="bg-white border-b-4 border-zinc-900 px-4 py-3 flex flex-wrap items-center justify-between gap-2 sticky top-0 z-40">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 bg-pink-400 rounded-xl comic-border-sm flex items-center justify-center text-2xl">
+        🧁
+      </div>
+      <div>
+        <h1 class="text-xl md:text-2xl font-extrabold tracking-tight leading-none">ได้เวลาคัพเค้ก!</h1>
+        <p class="text-xs text-zinc-500 font-semibold">MUFFIN TIME • ฉบับภาษาไทย (ครบ 200 ใบ!)</p>
+      </div>
     </div>
 
-    <main id="screen-setup" class="flex-1 flex flex-col justify-center">
-      <div class="bg-slate-900/80 backdrop-blur-md border border-cyan-500/25 rounded-3xl p-6 sm:p-8 shadow-2xl">
-        <div class="text-center mb-6">
-          <div class="inline-flex items-center justify-center gap-3 text-4xl sm:text-5xl mb-3 animate-float"><span>🐠</span><span>🐡</span><span>🦈</span></div>
-          <h2 class="text-3xl sm:text-4xl font-bold text-white mb-2">Gather Around the Tank!</h2>
-          <p class="text-slate-300 text-sm sm:text-base max-w-xl mx-auto">One <span class="text-cyan-400 font-semibold">Blue Fish</span> knows the real answer. Everyone else is a <span class="text-rose-400 font-semibold">Red Herring</span> making up lies.</p>
+    <div class="flex items-center gap-2 flex-wrap">
+      <button id="themeToggleBtn" type="button" class="bg-zinc-200 px-3 py-1 rounded-lg comic-border-sm text-sm font-bold hover:bg-zinc-300 text-zinc-900">
+        🌙 โหมดมืด
+      </button>
+
+      <div id="roomHeaderInfo" class="hidden flex items-center gap-2 flex-wrap">
+        <div class="bg-amber-200 px-3 py-1 rounded-lg comic-border-sm text-sm font-bold flex items-center gap-2">
+          <span>รหัสห้อง: <span id="displayRoomCode" class="text-red-600 text-base tracking-wider">----</span></span>
+          <button id="copyRoomBtn" type="button" class="bg-white px-2 py-0.5 rounded border border-zinc-900 text-xs hover:bg-zinc-100 text-zinc-900">คัดลอก</button>
+        </div>
+        <button id="openRulesBtn" type="button" class="bg-sky-200 px-3 py-1 rounded-lg comic-border-sm text-sm font-bold hover:bg-sky-300 text-zinc-900">
+          📜 กติกา
+        </button>
+        <button id="leaveRoomBtn" type="button" class="bg-zinc-200 px-3 py-1 rounded-lg comic-border-sm text-sm font-bold hover:bg-zinc-300 text-zinc-900">
+          ออกจากห้อง
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== VIEW 1: HOME / LOBBY JOIN ==================== -->
+  <main id="homeView" class="flex-1 flex items-center justify-center p-4">
+    <div class="bg-white max-w-md w-full rounded-2xl comic-border p-6 space-y-6">
+      <div class="text-center space-y-2">
+        <div class="text-6xl">🧁💣🚂</div>
+        <h2 class="text-3xl font-extrabold">ยินดีต้อนรับสู่ความปั่นป่วน!</h2>
+        <p class="text-sm text-zinc-600">สะสมการ์ดบนมือให้ครบ <span class="font-bold text-pink-600">10 ใบเป๊ะ</span> จากกองไพ่ <span class="font-bold">200 ใบไม่ซ้ำ</span> แล้วตะโกน "ได้เวลาคัพเค้ก!" เพื่อชนะเกม!</p>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-sm font-bold mb-1">ชื่อเล่นของคุณ (แสดงในเกม)</label>
+          <input id="playerNameInput" type="text" maxlength="16" placeholder="เช่น น้องคัพเค้ก, พี่รถไฟ..."
+            class="w-full px-4 py-2.5 rounded-xl border-2 border-zinc-900 font-semibold focus:outline-none focus:bg-amber-50" />
         </div>
 
-        <div class="grid grid-cols-2 gap-2.5 p-1.5 bg-slate-950/90 border border-slate-800 rounded-2xl mb-6 max-w-lg mx-auto">
-          <button type="button" id="mode-tab-online" onclick="switchGameMode('online')" class="py-3 px-3 rounded-xl font-game font-bold text-sm sm:text-base transition flex items-center justify-center gap-2 bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg"><span>🌐</span><span>Online Room (Discord)</span></button>
-          <button type="button" id="mode-tab-local" onclick="switchGameMode('local')" class="py-3 px-3 rounded-xl font-game font-bold text-sm sm:text-base transition flex items-center justify-center gap-2 text-slate-400 hover:text-white"><span>📱</span><span>Pass & Play</span></button>
+        <div class="pt-2">
+          <button id="createRoomBtn" type="button" class="w-full bg-pink-400 hover:bg-pink-500 text-zinc-900 font-extrabold py-3 rounded-xl comic-btn text-lg">
+            ➕ สร้างห้องใหม่ (เป็นโฮสต์)
+          </button>
         </div>
 
-        <div id="setup-online-panel" class="space-y-6">
-          <div class="max-w-xl mx-auto bg-slate-950/70 border border-cyan-500/25 rounded-2xl p-5 sm:p-6">
-            <div class="flex items-center justify-between mb-4">
-              <div>
-                <h3 class="text-lg font-bold text-white flex items-center gap-2"><span>🎧</span><span>Play on Your Own Devices</span></h3>
-                <p class="text-xs text-slate-400">Everyone joins with a 4-letter code and sees their secret role privately!</p>
-              </div>
-              <span id="cloud-status-pill" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">● Online Ready</span>
-            </div>
-            <div class="mb-5">
-              <label class="block text-xs font-bold uppercase tracking-wider text-cyan-300 mb-1.5">Your Display Name</label>
-              <div class="flex gap-2">
-                <button type="button" id="online-avatar-btn" onclick="cycleOnlineAvatar()" class="w-12 h-11 rounded-xl bg-slate-900 border border-slate-700 hover:border-cyan-400 text-2xl flex items-center justify-center transition">🐠</button>
-                <input type="text" id="online-player-name" maxlength="18" placeholder="Enter your name..." class="flex-1 bg-slate-900 border border-slate-700 focus:border-cyan-400 focus:outline-none rounded-xl px-4 py-2.5 text-sm sm:text-base text-white font-semibold" />
-              </div>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
-                <div>
-                  <div class="text-sm font-bold text-amber-300 mb-1">👑 Host a New Game</div>
-                  <p class="text-xs text-slate-400 mb-4">Create a private room and share the 4-letter code on Discord.</p>
-                </div>
-                <button type="button" onclick="createOnlineRoom()" class="btn-game w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 font-game font-bold text-base">➕ Create Room</button>
-              </div>
-              <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
-                <div>
-                  <div class="text-sm font-bold text-cyan-300 mb-1">🚪 Join Friend's Room</div>
-                  <input type="text" id="join-room-code-input" maxlength="4" placeholder="CODE (e.g. FISH)" oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '')" class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-400 focus:outline-none rounded-xl px-3 py-2 text-center font-game font-bold text-lg tracking-widest uppercase text-white mb-3" />
-                </div>
-                <button type="button" onclick="joinOnlineRoom()" class="btn-game w-full py-3 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 font-game font-bold text-base">🚀 Join Room</button>
-              </div>
-            </div>
-            <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
-              <span>Hosting on your own GitHub Pages?</span>
-              <button type="button" onclick="openModal('cloud-config-modal')" class="text-cyan-300 hover:underline font-semibold">⚙️ External Server Config</button>
-            </div>
-          </div>
+        <div class="relative flex py-2 items-center">
+          <div class="flex-grow border-t-2 border-zinc-300"></div>
+          <span class="flex-shrink mx-3 text-xs font-bold text-zinc-400">หรือเข้าร่วมห้องเพื่อน</span>
+          <div class="flex-grow border-t-2 border-zinc-300"></div>
         </div>
 
-        <div id="setup-local-panel" class="hidden">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-            <div class="bg-slate-950/65 border border-slate-800 rounded-2xl p-5">
-              <div class="flex items-center justify-between mb-3">
-                <h3 class="text-lg font-bold text-white flex items-center gap-2"><span>👥</span><span>Players (<span id="player-count">4</span>/10)</span></h3>
-                <span class="text-xs text-slate-400">Min 3 players</span>
-              </div>
-              <form onsubmit="handleAddPlayer(event)" class="flex gap-2 mb-3">
-                <input type="text" id="new-player-input" maxlength="18" placeholder="Enter player name..." class="flex-1 bg-slate-900 border border-slate-700 focus:border-cyan-400 focus:outline-none rounded-xl px-3.5 py-2 text-sm text-white" />
-                <button type="submit" class="btn-game px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm">+ Add</button>
-              </form>
-              <div id="player-list" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
-            </div>
-            <div class="bg-slate-950/65 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
-              <div>
-                <h3 class="text-lg font-bold text-white flex items-center gap-2 mb-3"><span>🎲</span><span>Game Settings</span></h3>
-                <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Number of Rounds</label>
-                <div class="grid grid-cols-4 gap-2 mb-5">
-                  <button type="button" data-rounds="3" onclick="selectRounds(3)" class="round-btn py-2.5 rounded-xl font-game font-bold text-base border transition bg-slate-900 border-slate-700 text-slate-300 hover:border-amber-400">3</button>
-                  <button type="button" data-rounds="5" onclick="selectRounds(5)" class="round-btn py-2.5 rounded-xl font-game font-bold text-base border transition bg-amber-500 border-amber-300 text-slate-950 shadow-lg">5</button>
-                  <button type="button" data-rounds="7" onclick="selectRounds(7)" class="round-btn py-2.5 rounded-xl font-game font-bold text-base border transition bg-slate-900 border-slate-700 text-slate-300 hover:border-amber-400">7</button>
-                  <button type="button" data-rounds="10" onclick="selectRounds(10)" class="round-btn py-2.5 rounded-xl font-game font-bold text-base border transition bg-slate-900 border-slate-700 text-slate-300 hover:border-amber-400">10</button>
-                </div>
-                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
-                  <div class="flex items-center justify-between mb-2">
-                    <span class="text-sm font-bold text-cyan-300">📚 Trivia Deck</span>
-                    <span id="deck-count-badge" class="text-xs font-bold bg-cyan-500/20 text-cyan-300 px-2.5 py-1 rounded-full">40+ Questions</span>
-                  </div>
-                  <p class="text-xs text-slate-400 mb-3">Bilingual trivia facts (TH + EN) with end-of-round backstories.</p>
-                  <button type="button" onclick="openModal('custom-question-modal')" class="w-full py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-200 text-xs font-bold transition">➕ Add Custom Question</button>
-                </div>
-              </div>
-            </div>
-          </div>
-          <button type="button" onclick="startGame()" class="btn-game w-full py-4 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 text-slate-950 font-game font-bold text-xl sm:text-2xl">🚀 Start Pass & Play Game!</button>
-        </div>
-      </div>
-    </main>
-
-    <section id="screen-lobby" class="hidden flex-1 flex flex-col justify-center">
-      <div class="bg-slate-900/85 backdrop-blur-md border border-cyan-500/30 rounded-3xl p-6 sm:p-8 shadow-2xl max-w-2xl mx-auto w-full">
-        <div class="flex flex-wrap items-center justify-between gap-3 pb-5 mb-6 border-b border-slate-800">
-          <div>
-            <div class="text-xs font-bold uppercase tracking-widest text-cyan-300 mb-1">Online Room Code</div>
-            <div class="flex items-center gap-3">
-              <span id="lobby-room-code" class="font-game font-bold text-3xl sm:text-4xl tracking-widest text-amber-300 bg-slate-950 px-4 py-1.5 rounded-2xl border border-amber-400/40">FISH</span>
-              <button type="button" onclick="copyRoomInviteLink()" class="btn-game px-3.5 py-2.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 text-xs font-bold flex items-center gap-1.5"><span>📋</span><span>Copy Invite Link</span></button>
-            </div>
-          </div>
-          <button type="button" onclick="leaveOnlineRoom()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/30 text-rose-300 text-xs font-bold">🚪 Leave Room</button>
-        </div>
-        <div class="mb-6">
-          <div class="flex items-center justify-between mb-3">
-            <h3 class="text-base font-bold text-white flex items-center gap-2"><span>👥</span><span>Players in Tank (<span id="lobby-player-count">1</span>/10)</span></h3>
-            <span class="text-xs text-slate-400">Need at least 3 players</span>
-          </div>
-          <div id="lobby-players-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
-        </div>
-        <div id="lobby-host-controls" class="hidden space-y-5 pt-4 border-t border-slate-800">
-          <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Number of Rounds (Host Setting)</label>
-            <div class="grid grid-cols-4 gap-2">
-              <button type="button" data-online-rounds="3" onclick="setOnlineRounds(3)" class="online-round-btn py-2 rounded-xl font-game font-bold text-sm border transition bg-slate-950 border-slate-700 text-slate-300">3</button>
-              <button type="button" data-online-rounds="5" onclick="setOnlineRounds(5)" class="online-round-btn py-2 rounded-xl font-game font-bold text-sm border transition bg-amber-500 border-amber-300 text-slate-950">5</button>
-              <button type="button" data-online-rounds="7" onclick="setOnlineRounds(7)" class="online-round-btn py-2 rounded-xl font-game font-bold text-sm border transition bg-slate-950 border-slate-700 text-slate-300">7</button>
-              <button type="button" data-online-rounds="10" onclick="setOnlineRounds(10)" class="online-round-btn py-2 rounded-xl font-game font-bold text-sm border transition bg-slate-950 border-slate-700 text-slate-300">10</button>
-            </div>
-          </div>
-          <div class="flex flex-col sm:flex-row gap-3">
-            <button type="button" onclick="openModal('custom-question-modal')" class="py-3 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-200 text-xs font-bold">➕ Add Custom Question (<span id="lobby-deck-count">40</span>)</button>
-            <button type="button" id="lobby-start-btn" onclick="startOnlineGame()" class="btn-game flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 text-slate-950 font-game font-bold text-lg">🚀 Start Online Game!</button>
-          </div>
-        </div>
-        <div id="lobby-guest-waiting" class="hidden text-center bg-slate-950/70 border border-slate-800 rounded-2xl p-5">
-          <div class="text-2xl mb-1 animate-bounce">⏳</div>
-          <p class="text-sm font-bold text-cyan-200">Waiting for the Host to start the game...</p>
-          <p class="text-xs text-slate-400 mt-1">Hop in your Discord voice channel so everyone can hear each other's bluffs!</p>
-        </div>
-      </div>
-    </section>
-
-    <section id="screen-reveal" class="hidden flex-1 flex flex-col justify-center">
-      <div class="flex items-center justify-center mb-4">
-        <div class="px-4 py-1.5 rounded-full bg-slate-900/90 border border-cyan-500/30 text-xs font-bold uppercase tracking-widest text-cyan-300">Round <span id="reveal-round-num">1</span> of <span id="reveal-total-rounds">5</span> • Secret Roles</div>
-      </div>
-      <div id="reveal-pass-card" class="bg-slate-900/85 backdrop-blur-md border-2 border-cyan-500/30 rounded-3xl p-8 sm:p-10 text-center shadow-2xl max-w-lg mx-auto w-full">
-        <div class="w-20 h-20 mx-auto mb-5 rounded-2xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center text-4xl shadow-lg animate-float">📱</div>
-        <p class="text-sm uppercase tracking-widest text-cyan-300 font-bold mb-1">Pass the device to</p>
-        <h2 id="pass-player-name" class="text-3xl sm:text-4xl font-bold text-white mb-4">Player Name</h2>
-        <p class="text-slate-400 text-sm mb-8">Make sure nobody else is peeking at the screen before you tap below!</p>
-        <button onclick="revealCurrentPlayerRole()" class="btn-game w-full py-4 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 font-game font-bold text-xl">👀 Reveal My Role</button>
-        <div class="mt-5 text-xs text-slate-500">Player <span id="reveal-step-current">1</span> of <span id="reveal-step-total">4</span></div>
-      </div>
-      <div id="reveal-secret-card" class="hidden bg-slate-900/90 backdrop-blur-md border-2 rounded-3xl p-6 sm:p-8 text-center shadow-2xl max-w-xl mx-auto w-full transition-all">
-        <div class="text-xs uppercase tracking-widest text-slate-400 font-bold mb-2">Secret Identity for <span id="secret-player-name" class="text-white">Player</span></div>
-        <div id="role-badge-container" class="my-4 p-5 rounded-2xl border-2">
-          <div id="role-emoji" class="text-5xl mb-2">🕵️</div>
-          <h3 id="role-title" class="text-2xl sm:text-3xl font-bold uppercase tracking-wide mb-1">THE GUESSER</h3>
-          <p id="role-subtitle" class="text-sm font-medium opacity-90">Listen carefully and eliminate the fakes!</p>
-        </div>
-        <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 sm:p-5 mb-4 text-left">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Trivia Question / คำถาม</span>
-          <p id="secret-question-th" class="text-base sm:text-lg font-bold text-white leading-snug mb-1.5"></p>
-          <p id="secret-question-text" class="text-xs sm:text-sm font-medium text-slate-300 leading-snug"></p>
-        </div>
-        <div id="secret-instruction-box" class="rounded-2xl p-4 sm:p-5 mb-6 text-left border"></div>
-        <button onclick="hideAndPassNext()" id="hide-pass-btn" class="btn-game w-full py-4 rounded-2xl bg-slate-100 hover:bg-white text-slate-950 font-game font-bold text-lg">🙈 Hide & Pass Device</button>
-      </div>
-    </section>
-
-    <section id="screen-board" class="hidden flex-1 flex flex-col">
-      <div class="bg-slate-900/85 backdrop-blur-md border border-cyan-500/30 rounded-3xl p-5 sm:p-6 mb-5 shadow-xl">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <span class="px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/30 text-cyan-300 text-xs font-bold uppercase tracking-wider">Round <span id="board-round-num">1</span> / <span id="board-total-rounds">5</span></span>
-          <div class="flex items-center gap-2 bg-amber-500/15 border border-amber-400/30 px-3.5 py-1 rounded-full">
-            <span class="text-sm">🕵️</span>
-            <span class="text-xs font-bold uppercase tracking-wider text-amber-300">Guesser: <span id="board-guesser-name" class="text-white underline decoration-amber-400">Name</span></span>
-          </div>
-        </div>
-        <h2 id="board-question-th" class="text-lg sm:text-2xl font-bold text-white leading-snug mb-1"></h2>
-        <p id="board-question-text" class="text-xs sm:text-sm font-medium text-cyan-200/85 leading-snug mb-3"></p>
-        <div id="online-my-role-banner" class="hidden mb-3 rounded-2xl p-3.5 sm:p-4 border-2"></div>
-        <p class="text-xs sm:text-sm text-slate-300 bg-slate-950/60 px-4 py-2.5 rounded-xl border border-slate-800">
-          🗣️ <strong>Step 1:</strong> Everyone except the Guesser gives their answer out loud.<br class="sm:hidden">
-          🎯 <strong>Step 2:</strong> <span id="board-guesser-instruction" class="text-cyan-300 font-semibold">Guesser</span>, tap a suspect card to eliminate a fake!
-        </p>
-      </div>
-      <div id="suspects-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 mb-6 flex-1"></div>
-      <div class="bg-slate-900/95 backdrop-blur-md border border-slate-700/80 rounded-3xl p-4 sm:p-5 shadow-2xl sticky bottom-3">
-        <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div class="flex items-center gap-4 w-full sm:w-auto justify-between sm:justify-start">
-            <div class="bg-slate-950/80 border border-slate-800 px-4 py-2.5 rounded-2xl">
-              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Unbanked Streak</div>
-              <div class="font-game font-bold text-xl text-emerald-400">+<span id="streak-points">0</span> pts</div>
-            </div>
-            <div class="bg-slate-950/80 border border-slate-800 px-4 py-2.5 rounded-2xl">
-              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Fakes Caught</div>
-              <div class="font-game font-bold text-xl text-rose-400"><span id="herrings-caught">0</span> / <span id="herrings-total">0</span></div>
-            </div>
-          </div>
-          <button type="button" id="bank-points-btn" onclick="bankPointsAndEndRound()" disabled class="btn-game w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-game font-bold text-base sm:text-lg">
-            💰 Bank +<span id="bank-btn-amount">0</span> & End Round
+        <div class="flex gap-2">
+          <input id="roomCodeInput" type="text" maxlength="5" placeholder="รหัสห้อง 5 ตัว"
+            class="w-full px-4 py-2.5 rounded-xl border-2 border-zinc-900 font-bold uppercase tracking-widest text-center focus:outline-none focus:bg-amber-50" />
+          <button id="joinRoomBtn" type="button" class="bg-emerald-400 hover:bg-emerald-500 text-zinc-900 font-extrabold px-6 py-2.5 rounded-xl comic-btn whitespace-nowrap">
+            เข้าห้อง
           </button>
         </div>
       </div>
-    </section>
+    </div>
+  </main>
 
-    <section id="screen-summary" class="hidden flex-1 flex flex-col justify-center">
-      <div class="bg-slate-900/85 backdrop-blur-md border border-cyan-500/30 rounded-3xl p-6 sm:p-8 shadow-2xl">
-        <div class="flex items-center justify-between mb-4">
-          <span class="px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs font-bold uppercase tracking-wider text-cyan-300">Round <span id="summary-round-num">1</span> of <span id="summary-total-rounds">5</span> Complete</span>
+  <!-- ==================== VIEW 2: WAITING LOBBY ==================== -->
+  <main id="lobbyView" class="hidden flex-1 flex items-center justify-center p-4">
+    <div class="bg-white max-w-lg w-full rounded-2xl comic-border p-6 space-y-5">
+      <div class="text-center">
+        <span class="bg-amber-300 text-zinc-900 px-3 py-1 rounded-full comic-border-sm text-xs font-bold">ห้องรอเริ่มเกม (2 - 8 คน)</span>
+        <h2 class="text-3xl font-extrabold mt-2">รหัสห้อง: <span id="lobbyRoomCode" class="text-pink-600">-----</span></h2>
+        <p class="text-xs text-zinc-500 mt-1">ส่งรหัสนี้ให้เพื่อนเพื่อเข้ามาร่วมวง!</p>
+      </div>
+
+      <div class="bg-zinc-50 rounded-xl border-2 border-zinc-900 p-4">
+        <h3 class="font-bold text-sm mb-3 text-zinc-600">ผู้เล่นในห้อง (<span id="lobbyPlayerCount">0</span> คน):</h3>
+        <div id="lobbyPlayersList" class="grid grid-cols-2 gap-2"></div>
+      </div>
+
+      <div id="hostControls" class="hidden space-y-2">
+        <button id="startGameBtn" type="button" class="w-full bg-emerald-400 hover:bg-emerald-500 text-zinc-900 font-extrabold py-3.5 rounded-xl comic-btn text-xl">
+          🚀 เริ่มเกมเลย! (แจกไพ่จากสำรับ 200 ใบ)
+        </button>
+        <p class="text-center text-xs text-zinc-500">ต้องมีผู้เล่นอย่างน้อย 2 คนจึงจะเริ่มเกมได้</p>
+      </div>
+      <div id="guestWaitingMsg" class="hidden text-center py-3 bg-amber-100 text-zinc-900 rounded-xl border-2 border-zinc-900 font-bold text-sm">
+        ⏳ รอหัวหน้าห้องกดเริ่มเกม...
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== VIEW 3: ACTIVE GAME BOARD ==================== -->
+  <main id="gameView" class="hidden flex-1 flex flex-col justify-between p-2 md:p-4 max-w-7xl w-full mx-auto gap-3">
+
+    <div id="winClaimBanner" class="hidden bg-pink-500 text-white rounded-2xl comic-border p-4 text-center space-y-2 shadow-xl">
+      <div class="text-2xl md:text-3xl font-extrabold animate-bounce">
+        🧁🚨 <span id="winClaimantName">ใครบางคน</span> ตะโกนว่า "ได้เวลาคัพเค้ก!" (มี 10 ใบ!) 🚨🧁
+      </div>
+      <p class="text-sm font-semibold">รีบใช้การ์ดแก้ทาง (สีแดง) หรือเปิดกับดัก (สีเขียว) เพื่อขัดขวางภายใน <span id="winTimerText" class="text-yellow-300 text-xl font-black">10</span> วินาที!</p>
+      <div id="confirmWinArea" class="hidden pt-1">
+        <button id="confirmWinBtn" type="button" class="bg-yellow-300 text-zinc-900 font-extrabold px-6 py-2 rounded-xl comic-btn">
+          🏆 หมดเวลาขัดขวาง! ประกาศชัยชนะเดี๋ยวนี้!
+        </button>
+      </div>
+    </div>
+
+    <div id="gameOverBanner" class="hidden bg-yellow-300 text-zinc-900 rounded-2xl comic-border p-6 text-center space-y-3">
+      <div class="text-5xl">👑🧁🎉</div>
+      <h2 class="text-3xl font-extrabold">ผู้ชนะคือ <span id="winnerNameDisplay" class="text-pink-600 underline">---</span> !</h2>
+      <p class="font-bold text-zinc-700">ครองการ์ดครบ 10 ใบและรอดพ้นจากความชั่วร้ายของเพื่อนๆ ได้สำเร็จ!</p>
+      <button id="restartGameBtn" type="button" class="hidden bg-emerald-400 hover:bg-emerald-500 text-zinc-900 font-extrabold px-6 py-2.5 rounded-xl comic-btn">
+        🔄 เล่นใหม่อีกรอบ
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+      <div class="lg:col-span-8 bg-white/90 rounded-2xl comic-border p-3">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-zinc-500">ผู้เล่นคนอื่นๆ & กับดักที่วางไว้</span>
+          <span id="turnIndicatorBadge" class="bg-amber-300 text-zinc-900 px-3 py-0.5 rounded-full comic-border-sm text-xs font-extrabold">
+            เทิร์นของ: ---
+          </span>
         </div>
-        <div id="summary-outcome-banner" class="text-center p-5 rounded-2xl mb-6 border">
-          <div id="summary-emoji" class="text-4xl sm:text-5xl mb-2">🎉</div>
-          <h2 id="summary-title" class="text-2xl sm:text-3xl font-bold mb-1">Round Outcome</h2>
-          <p id="summary-subtitle" class="text-xs sm:text-sm opacity-90"></p>
-        </div>
-        <div class="bg-gradient-to-br from-cyan-950/90 via-slate-900/95 to-indigo-950/90 border-2 border-cyan-400/50 rounded-2xl p-4 sm:p-6 mb-6 shadow-xl">
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-cyan-500/25">
-            <span class="text-xs font-bold uppercase tracking-wider text-cyan-300">🔍 REALITY CHECK: FACT VS. BLUE FISH</span>
-            <span class="text-xs font-bold text-slate-950 bg-cyan-300 px-3 py-1 rounded-full shadow">🐟 Blue Fish: <span id="summary-blue-fish-player">Player</span></span>
+        <div id="opponentsContainer" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5"></div>
+      </div>
+
+      <div class="lg:col-span-4 bg-white/90 rounded-2xl comic-border p-3 flex flex-col justify-between gap-2">
+        <div class="flex items-center justify-around gap-2 py-1">
+          <button id="drawDeckBtn" type="button" class="group relative bg-amber-300 hover:bg-amber-400 text-zinc-900 w-28 h-36 rounded-xl comic-btn flex flex-col items-center justify-center p-2 text-center">
+            <span class="text-3xl mb-1">🧁</span>
+            <span class="font-extrabold text-sm leading-tight">จั่วการ์ด</span>
+            <span class="text-[11px] font-bold text-zinc-700 mt-1">เหลือ <span id="deckCount">0</span> ใบ</span>
+          </button>
+
+          <div id="discardPileBox" title="คลิกเพื่อดูรายละเอียดการ์ดใบล่าสุด" class="cursor-pointer w-32 h-36 rounded-xl border-2 border-dashed border-zinc-400 bg-zinc-100 flex flex-col items-center justify-center p-2 text-center relative overflow-hidden">
+            <span class="text-xs text-zinc-400 font-bold">กองทิ้งว่างเปล่า</span>
           </div>
-          <div class="mb-4">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-300 mb-1">✅ คำตอบที่ถูกต้องเป๊ะๆ (Official Real Answer):</div>
-            <p id="summary-real-answer-th" class="text-xl sm:text-2xl font-bold text-white leading-snug mb-0.5"></p>
-            <p id="summary-real-answer" class="text-xs sm:text-sm font-medium text-cyan-200/90"></p>
-          </div>
-          <div class="bg-slate-950/80 border border-cyan-500/30 rounded-xl p-3.5 sm:p-4 mb-4">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-cyan-300 mb-1.5">📜 ความจริงเบื้องหลัง / Real Backstory:</div>
-            <p id="summary-fact-th" class="text-sm sm:text-base text-slate-100 leading-relaxed mb-1.5 font-medium"></p>
-            <p id="summary-fact-en" class="text-xs text-slate-400 leading-relaxed"></p>
-          </div>
-          <div class="bg-amber-500/10 border border-amber-400/30 rounded-xl p-3.5">
-            <p class="text-center text-xs sm:text-sm font-bold text-amber-300 mb-2.5">🎤 โหวตจากคนทั้งวง: <span id="roast-player-name" class="underline decoration-amber-400">Player</span> อธิบายได้ใกล้เคียงความจริงแค่ไหน?!</p>
-            <div class="grid grid-cols-2 gap-2.5">
-              <button type="button" onclick="castBlueFishVerdict('nailed')" class="btn-game py-2.5 px-3 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 text-emerald-200 font-bold text-xs sm:text-sm">🎯 เล่าตรงปกเป๊ะ!</button>
-              <button type="button" onclick="castBlueFishVerdict('butchered')" class="btn-game py-2.5 px-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/50 text-rose-200 font-bold text-xs sm:text-sm">💀 แถจนสีข้างถลอก!</button>
-            </div>
-            <div id="verdict-reaction-banner" class="hidden mt-3 text-center text-xs sm:text-sm font-bold py-2 px-3 rounded-lg"></div>
-          </div>
         </div>
-        <div class="mb-6">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">📊 Round Points Breakdown</h3>
-          <div id="summary-points-list" class="space-y-2"></div>
-        </div>
-        <button type="button" id="next-round-btn" onclick="proceedToNextRound()" class="btn-game w-full py-4 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 font-game font-bold text-lg sm:text-xl">Start Round 2 ➡️</button>
-      </div>
-    </section>
 
-    <section id="screen-gameover" class="hidden flex-1 flex flex-col justify-center">
-      <div class="bg-slate-900/90 backdrop-blur-md border-2 border-amber-400/50 rounded-3xl p-6 sm:p-8 text-center shadow-2xl">
-        <div class="text-5xl sm:text-6xl mb-3 animate-float">👑</div>
-        <div class="text-xs font-bold uppercase tracking-widest text-amber-300 mb-1">Final Standings</div>
-        <h2 id="winner-headline" class="text-3xl sm:text-4xl font-bold text-white mb-6">Winner!</h2>
-        <div id="final-leaderboard" class="space-y-2.5 max-w-xl mx-auto mb-8 text-left"></div>
-        <div class="flex flex-col sm:flex-row gap-3 max-w-xl mx-auto">
-          <button type="button" onclick="playAgainSamePlayers()" class="btn-game flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 font-game font-bold text-base sm:text-lg">🔄 Play Again</button>
-          <button type="button" onclick="resetToSetup()" class="btn-game flex-1 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-game font-bold text-base sm:text-lg">⚙️ Change Players / Setup</button>
+        <div class="bg-zinc-900 text-zinc-100 rounded-xl p-2.5 h-28 overflow-y-auto text-xs space-y-1" id="gameLogBox">
+          <div class="text-amber-300 font-bold">📢 ยินดีต้อนรับสู่เกมได้เวลาคัพเค้ก (200 ใบ)!</div>
         </div>
       </div>
-    </section>
-  </div>
+    </div>
 
-  <div id="rules-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-cyan-500/40 rounded-3xl max-w-lg w-full p-6 shadow-2xl max-h-[85vh] overflow-y-auto">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="text-2xl font-bold text-cyan-300">🐟 How to Play Sounds Fishy!</h3>
-        <button type="button" onclick="closeModal('rules-modal')" class="text-slate-400 hover:text-white text-xl font-bold px-2">✕</button>
+    <div class="bg-emerald-50 rounded-2xl comic-border p-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2 flex-wrap flex-1">
+        <span class="font-extrabold text-sm bg-emerald-400 text-zinc-900 px-2.5 py-1 rounded-lg comic-border-sm">
+          🪤 กับดักของคุณ (<span id="myTrapCount">0</span>/3):
+        </span>
+        <div id="myTrapsContainer" class="flex flex-wrap gap-2">
+          <span class="text-xs text-zinc-500 italic">ยังไม่ได้วางกับดัก (เลือกการ์ดสีเขียวจากบนมือเพื่อวาง)</span>
+        </div>
       </div>
-      <div class="space-y-3 text-sm text-slate-200 leading-relaxed">
-        <p><strong class="text-amber-300">1. Secret Roles:</strong> 1 Guesser, 1 Blue Fish (real answer), and Red Herrings (bluffs).</p>
-        <p><strong class="text-cyan-300">2. Eliminate Fakes:</strong> Everyone answers out loud. Guesser flips suspects (+1 pt per fake caught).</p>
-        <p><strong class="text-emerald-300">3. Bank or Risk It:</strong> Bank points anytime, or hit the Blue Fish and lose your streak (Blue Fish gets +2 pts).</p>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="muffinWinBtn" type="button" class="hidden bg-pink-500 hover:bg-pink-600 text-white font-extrabold px-4 py-2 rounded-xl comic-btn animate-win text-sm md:text-base">
+          🧁 ตะโกน: "ได้เวลาคัพเค้ก!" (ชนะ!)
+        </button>
+
+        <button id="endTurnDrawBtn" type="button" class="hidden bg-sky-400 hover:bg-sky-500 text-zinc-900 font-extrabold px-4 py-2 rounded-xl comic-btn text-sm">
+          📥 จั่วการ์ด & จบเทิร์น
+        </button>
+
+        <button id="passTurnBtn" type="button" class="hidden bg-amber-300 hover:bg-amber-400 text-zinc-900 font-extrabold px-4 py-2 rounded-xl comic-btn text-sm">
+          ⏭️ จบเทิร์น
+        </button>
       </div>
-      <button type="button" onclick="closeModal('rules-modal')" class="btn-game mt-6 w-full py-3 rounded-2xl bg-cyan-500 text-slate-950 font-game font-bold text-base">Got It!</button>
+    </div>
+
+    <div class="bg-white rounded-2xl comic-border p-3 md:p-4">
+      <div class="flex items-center justify-between mb-2 flex-wrap gap-1">
+        <div class="flex items-center gap-2">
+          <h3 class="font-extrabold text-base md:text-lg">🖐️ การ์ดบนมือคุณ</h3>
+          <span id="myHandBadge" class="bg-zinc-900 text-white px-2.5 py-0.5 rounded-full text-xs font-extrabold">
+            0 / 10 ใบ
+          </span>
+          <span class="text-[11px] text-zinc-500">(คลิกที่ตัวการ์ดเพื่ออ่านความสามารถเต็มๆ)</span>
+        </div>
+        <div class="flex gap-2 text-[11px] font-bold text-zinc-900">
+          <span class="px-2 py-0.5 rounded bg-sky-200 border border-zinc-900">ฟ้า: แอคชั่น (120)</span>
+          <span class="px-2 py-0.5 rounded bg-emerald-200 border border-zinc-900">เขียว: กับดัก (44)</span>
+          <span class="px-2 py-0.5 rounded bg-rose-200 border border-zinc-900">แดง: แก้ทาง (36)</span>
+        </div>
+      </div>
+
+      <div id="myHandContainer" class="flex gap-3 overflow-x-auto pb-3 pt-2 px-1 min-h-[210px] items-stretch"></div>
+    </div>
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+  <div id="globalPlayedModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+    <div id="globalPlayedBox" class="bg-white max-w-sm w-full rounded-2xl comic-border p-5 space-y-4 text-center animate-pop">
+      <div class="flex items-center justify-between">
+        <span id="globalPlayedBadge" class="px-3 py-1 rounded-full border-2 border-zinc-900 text-xs font-extrabold uppercase text-zinc-900">แอคชั่น</span>
+        <span class="text-xs font-bold text-zinc-500">📢 ประกาศการใช้การ์ด</span>
+      </div>
+      <div class="bg-amber-50 border-2 border-zinc-900 rounded-xl p-3 space-y-1">
+        <div class="text-sm font-extrabold text-zinc-800" id="globalPlayedActor">--- ใช้การ์ด</div>
+        <div class="text-sm font-extrabold text-pink-600" id="globalPlayedTarget"></div>
+      </div>
+      <div id="globalPlayedCardVisual" class="rounded-xl comic-border-sm p-4 space-y-2 text-zinc-900">
+        <div class="text-5xl" id="globalPlayedEmoji">🃏</div>
+        <h3 class="text-xl font-extrabold" id="globalPlayedTitle">ชื่อการ์ด</h3>
+        <p class="text-sm font-medium leading-relaxed" id="globalPlayedDesc">คำอธิบายความสามารถการ์ด</p>
+      </div>
+      <button id="closeGlobalPlayedBtn" type="button" class="w-full bg-zinc-900 hover:bg-zinc-800 text-white font-extrabold py-2.5 rounded-xl comic-btn">
+        รับทราบ / ปิดหน้าต่าง
+      </button>
     </div>
   </div>
 
-  <div id="scoreboard-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-amber-400/40 rounded-3xl max-w-md w-full p-6 shadow-2xl">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="text-2xl font-bold text-amber-300">🏆 Current Standings</h3>
-        <button type="button" onclick="closeModal('scoreboard-modal')" class="text-slate-400 hover:text-white text-xl font-bold px-2">✕</button>
+  <div id="inspectCardModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white max-w-sm w-full rounded-2xl comic-border p-5 space-y-4 text-center animate-pop">
+      <div class="flex justify-between items-center">
+        <span id="inspectCardType" class="px-3 py-0.5 rounded-full border-2 border-zinc-900 text-xs font-extrabold text-zinc-900">ประเภท</span>
+        <button id="closeInspectTopBtn" type="button" class="text-lg font-black px-2">✕</button>
       </div>
-      <div id="modal-leaderboard-list" class="space-y-2 mb-5"></div>
-      <button type="button" onclick="closeModal('scoreboard-modal')" class="w-full py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm">Close</button>
+      <div id="inspectCardBody" class="rounded-xl comic-border-sm p-4 space-y-2 text-zinc-900">
+        <div class="text-5xl" id="inspectCardEmoji">🃏</div>
+        <h3 class="text-xl font-extrabold" id="inspectCardTitle">ชื่อการ์ด</h3>
+        <p class="text-sm leading-relaxed" id="inspectCardDesc">รายละเอียดการ์ด</p>
+      </div>
+      <button id="closeInspectBottomBtn" type="button" class="w-full bg-amber-300 hover:bg-amber-400 text-zinc-900 font-extrabold py-2 rounded-xl comic-btn">
+        ปิดหน้าต่าง
+      </button>
     </div>
   </div>
 
-  <div id="custom-question-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-cyan-500/40 rounded-3xl max-w-md w-full p-6 shadow-2xl max-h-[88vh] overflow-y-auto">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="text-xl font-bold text-cyan-300">➕ Add Custom Trivia Question</h3>
-        <button type="button" onclick="closeModal('custom-question-modal')" class="text-slate-400 hover:text-white text-xl font-bold px-2">✕</button>
-      </div>
-      <form onsubmit="handleAddCustomQuestion(event)" class="space-y-3">
-        <textarea id="custom-q-th-input" rows="2" required placeholder="คำถามภาษาไทย *" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-sm text-white"></textarea>
-        <input type="text" id="custom-q-input" placeholder="Question (English - Optional)" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-sm text-white" />
-        <input type="text" id="custom-a-th-input" required placeholder="คำตอบจริงภาษาไทย *" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-sm text-white" />
-        <input type="text" id="custom-a-input" placeholder="Real Answer (English - Optional)" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-sm text-white" />
-        <textarea id="custom-fact-th-input" rows="2" placeholder="เกร็ดความรู้เบื้องหลัง (ไม่บังคับ)" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-sm text-white"></textarea>
-        <input type="text" id="custom-fact-en-input" placeholder="Backstory (English - Optional)" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-sm text-white" />
-        <div class="flex gap-2 pt-2">
-          <button type="button" onclick="closeModal('custom-question-modal')" class="flex-1 py-3 rounded-xl bg-slate-800 text-slate-300 font-bold text-sm">Cancel</button>
-          <button type="submit" class="btn-game flex-1 py-3 rounded-xl bg-cyan-500 text-slate-950 font-bold text-sm">Add to Deck</button>
-        </div>
-      </form>
+  <div id="targetModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white max-w-sm w-full rounded-2xl comic-border p-5 space-y-4">
+      <h3 class="text-xl font-extrabold text-center" id="targetModalTitle">เลือกเป้าหมาย</h3>
+      <p class="text-xs text-zinc-600 text-center" id="targetModalDesc">เลือกผู้เล่นที่คุณต้องการใช้การ์ดใบนี้ใส่</p>
+      <div id="targetPlayersList" class="space-y-2"></div>
+      <button id="cancelTargetBtn" type="button" class="w-full bg-zinc-200 text-zinc-900 font-bold py-2 rounded-xl border-2 border-zinc-900">
+        ยกเลิก
+      </button>
     </div>
   </div>
 
-  <div id="confirm-exit-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-rose-500/40 rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl">
-      <div class="text-4xl mb-2">🐡</div>
-      <h3 class="text-xl font-bold text-white mb-2">Leave Current Game?</h3>
-      <p class="text-sm text-slate-400 mb-6">Your current round progress and scores will be reset.</p>
-      <div class="flex gap-3">
-        <button onclick="closeModal('confirm-exit-modal')" class="flex-1 py-3 rounded-xl bg-slate-800 text-white font-bold text-sm">Keep Playing</button>
-        <button onclick="resetToSetup()" class="btn-game flex-1 py-3 rounded-xl bg-rose-500 text-white font-bold text-sm">Exit Game</button>
+  <div id="rulesModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white max-w-lg w-full rounded-2xl comic-border p-6 space-y-4 max-h-[85vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b-2 border-zinc-900 pb-2">
+        <h3 class="text-2xl font-extrabold">📜 กติกา: ได้เวลาคัพเค้ก! (200 ใบ)</h3>
+        <button id="closeRulesTopBtn" type="button" class="text-xl font-black px-2">✕</button>
       </div>
+      <div class="space-y-3 text-sm leading-relaxed">
+        <p><strong class="text-pink-600">🎯 เป้าหมายชนะเกม:</strong> สะสมการ์ดบนมือให้ครบ <strong>10 ใบพอดี</strong> เมื่อครบ 10 ใบให้กดปุ่ม <strong>ตะโกน "ได้เวลาคัพเค้ก!"</strong> หากไม่มีใครขัดขวางได้ภายใน 10 วินาที คุณจะชนะทันที!</p>
+        <p><strong class="text-sky-600">🔵 การ์ดแอคชั่น (120 ใบ):</strong> ใช้ได้เฉพาะในเทิร์นของคุณ (1 ใบ/เทิร์น) และจะไม่สามารถจั่วการ์ดในเทิร์นนั้นได้อีก</p>
+        <p><strong class="text-emerald-600">🟢 การ์ดกับดัก (44 ใบ):</strong> วางหมอบหน้าตัวเองได้สูงสุด 3 ใบ และกดเปิดได้เมื่อเงื่อนไขตรง</p>
+        <p><strong class="text-rose-600">🔴 การ์ดแก้ทาง (36 ใบ):</strong> ใช้ขัดขวางเพื่อนได้ตลอดเวลา (นอกเทิร์นก็ได้)</p>
+      </div>
+      <button id="closeRulesBottomBtn" type="button" class="w-full bg-amber-300 text-zinc-900 font-extrabold py-2.5 rounded-xl comic-btn">
+        เข้าใจแล้ว ลุยเลย!
+      </button>
     </div>
   </div>
 
-  <div id="cloud-config-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-cyan-500/40 rounded-3xl max-w-md w-full p-6 shadow-2xl">
-      <div class="flex items-center justify-between mb-3">
-        <h3 class="text-lg font-bold text-cyan-300">⚙️ External Cloud Config</h3>
-        <button type="button" onclick="closeModal('cloud-config-modal')" class="text-slate-400 hover:text-white text-xl font-bold px-2">✕</button>
-      </div>
-      <form onsubmit="saveCustomCloudConfig(event)" class="space-y-3">
-        <textarea id="custom-cloud-json-input" rows="5" placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "..."}' class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-xs font-mono text-cyan-100"></textarea>
-        <div class="flex gap-2">
-          <button type="button" onclick="closeModal('cloud-config-modal')" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">Close</button>
-          <button type="submit" class="btn-game flex-1 py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-bold text-xs">Save & Connect</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-    const DEFAULT_QUESTIONS = [
-      { q: "In 19th-century England, what unusual item was sold in vending machines outside pubs?", qTh: "ในอังกฤษยุคศตวรรษที่ 19 มีของแปลกอะไรถูกขายในตู้กดอัตโนมัติหน้าผับ?", a: "Hot mashed potatoes", aTh: "มันฝรั่งบดร้อนๆ", factTh: "กรุงลอนดอนยุค 1890s มีตู้หยอดเหรียญอุ่นมันฝรั่งบดให้คนเมาที่เพิ่งเดินออกจากผับกดกินแก้แฮงก์!", factEn: "1890s London vending machines dispensed piping-hot mashed potatoes to pub-goers." },
-      { q: "What is the official national animal of Scotland?", qTh: "สัตว์ประจำชาติอย่างเป็นทางการของประเทศสกอตแลนด์คือตัวอะไร?", a: "The Unicorn", aTh: "ยูนิคอร์น (ม้ามีเขาในตำนาน)", factTh: "ชาวสกอตเลือกยูนิคอร์นตั้งแต่ศตวรรษที่ 14 เพราะเป็นสัญลักษณ์ของความบริสุทธิ์และความกล้าหาญ!", factEn: "Chosen in the late 1300s to symbolize purity and chivalry." },
-      { q: "Before rubber erasers were invented in 1770, what did people use to rub out pencil marks?", qTh: "ก่อนที่ยางลบจะถูกประดิษฐ์ขึ้นในปี 1770 ผู้คนใช้อะไรลบรอยดินสอ?", a: "Moistened crustless white bread", aTh: "เนื้อขนมปังขาวชุบน้ำหมาดๆ", factTh: "ศิลปินสมัยก่อนปั้นเนื้อขนมปังขาวเป็นก้อนกลมๆ ถูบนกระดาษเพื่อดูดซับผงแกรไฟต์!", factEn: "Artists rolled crustless white bread into balls to lift graphite off paper." },
-      { q: "What was the very first hockey puck made out of?", qTh: "ลูกพัค (ลูกฮอกกี้น้ำแข็ง) ลูกแรกของโลกทำมาจากอะไร?", a: "A frozen piece of cow dung", aTh: "ขี้วัวแช่แข็ง", factTh: "ชาวแคนาดายุคแรกใช้ก้อนขี้วัวที่แข็งจากอากาศหนาวจัดเพราะลื่นไถลได้ดีและไม่แตกง่ายเหมือนไม้!", factEn: "Early Canadian players used frozen cow patties because they slid smoothly on ice." },
-      { q: "In Switzerland, it is illegal to own just one of which pet?", qTh: "ในประเทศสวิตเซอร์แลนด์ ผิดกฎหมายที่จะเลี้ยงสัตว์ชนิดนี้เพียงแค่ตัวเดียว?", a: "A guinea pig", aTh: "หนูตะเภา (เพราะมันจะเหงาและซึมเศร้า)", factTh: "กฎหมายสวิสระบุว่าหนูตะเภาเป็นสัตว์สังคมที่ต้องการเพื่อน ถึงขั้นมีบริการให้เช่าหนูตะเภา!", factEn: "Swiss animal welfare law mandates social animals must have companions." },
-      { q: "What did Nintendo originally produce when it was founded in 1889?", qTh: "บริษัท Nintendo ก่อตั้งขึ้นในปี 1889 เพื่อผลิตสินค้าอะไรเป็นอันดับแรก?", a: "Handmade Hanafuda playing cards", aTh: "ไพ่ญี่ปุ่นทำมือ (ฮานะฟุดะ)", factTh: "Nintendo ก่อตั้งในเกียวโตเพื่อทำไพ่ดอกไม้ทำมือซึ่งฮิตมากในบ่อนพนัน!", factEn: "Nintendo originally crafted painted Hanafuda playing cards in Kyoto." },
-      { q: "What weird superpower do wombats have regarding their poop?", qTh: "ตัววอมแบต (Wombat) มีความสามารถพิเศษสุดแปลกอะไรเกี่ยวกับอึของมัน?", a: "They poop in cubes", aTh: "อึออกมาเป็นก้อนสี่เหลี่ยมลูกบาศก์", factTh: "เพื่อไม่ให้อึกลิ้งตกโขดหิน วอมแบตจึงบีบอัดอึออกมาเป็นทรงลูกเต๋า!", factEn: "Flat sides stop cube-shaped droppings from rolling off rocks." },
-      { q: "What was Bubble Wrap originally invented to be in 1957?", qTh: "แผ่นกันกระแทก (Bubble Wrap) ถูกประดิษฐ์ขึ้นในปี 1957 เพื่อใช้เป็นอะไรในตอนแรก?", a: "Textured 3D plastic wallpaper", aTh: "วอลเปเปอร์ติดผนังลายนูน 3 มิติ", factTh: "วิศวกร 2 คนเอาม่านอาบน้ำพลาสติกมาซีลหวังขายเป็นวอลเปเปอร์แต่ขายไม่ออก!", factEn: "Originally designed as trendy 3D wallpaper before protecting IBM computers." },
-      { q: "Which common fruit floats in water because it is 25% air?", qTh: "ผลไม้ชนิดใดที่ลอยน้ำได้เพราะข้างในมีอากาศอยู่ถึง 25%?", a: "Apples", aTh: "แอปเปิล", factTh: "ช่องว่างเล็กๆ ระหว่างเซลล์ในเนื้อแอปเปิลกักเก็บอากาศไว้มากถึง 1 ใน 4!", factEn: "Air pockets make up about 25% of an apple's volume." },
-      { q: "What color is a hippopotamus's sweat?", qTh: "เหงื่อของฮิปโปโปเตมัสมีสีอะไร?", a: "Pinkish-red", aTh: "สีแดงอมชมพู (เป็นครีมกันแดดธรรมชาติ)", factTh: "สารคัดหลั่งสีแดงอมชมพูช่วยสะท้อนรังสียูวีและฆ่าเชื้อแบคทีเรีย!", factEn: "Hippos secrete a reddish oily fluid that blocks UV rays." },
-      { q: "What is the only natural food that never spoils?", qTh: "อาหารธรรมชาติชนิดเดียวที่ไม่เคยเน่าเสียและเก็บได้เป็นพันปีคืออะไร?", a: "Honey", aTh: "น้ำผึ้ง", factTh: "เคยขุดพบน้ำผึ้งอายุ 3,000 ปีในสุสานอียิปต์ที่ยังกินได้จริง!", factEn: "Low moisture and natural acidity keep honey edible for millennia." },
-      { q: "In 1932, Australia fought a brief military war against which bird?", qTh: "ในปี 1932 กองทัพออสเตรเลียเคยเปิดศึกสงครามปราบปรามนกชนิดใด?", a: "Emus", aTh: "นกอีมู (มหาสงครามนกอีมู)", factTh: "นกอีมู 20,000 ตัววิ่งหลบปืนกลทหารได้เก่งมากจนฝ่ายนกชนะ!", factEn: "Emus outmaneuvered soldiers armed with machine guns in 1932." },
-      { q: "What do butterflies use to taste their food?", qTh: "ผีเสื้อใช้อวัยวะส่วนไหนในการรับรสชาติอาหาร?", a: "Their feet", aTh: "ขา / เท้าของมัน", factTh: "ปลายขาผีเสื้อมีตัวรับรสที่ไวต่อน้ำตาลมากกว่าลิ้นมนุษย์ 200 เท่า!", factEn: "Butterflies taste plants simply by landing on them with their feet." },
-      { q: "What animal cannot stick its tongue out?", qTh: "สัตว์ชนิดใดที่ไม่สามารถแลบลิ้นออกมาข้างนอกปากได้?", a: "A crocodile", aTh: "จระเข้", factTh: "ลิ้นจระเข้ยึดติดกับพื้นปากล่างเพื่อกันน้ำเข้าคอเวลาล่าเหยื่อ!", factEn: "A thick membrane anchors a crocodile's tongue to the bottom of its mouth." },
-      { q: "What animal has 3 hearts and blue blood?", qTh: "สัตว์ชนิดใดที่มีหัวใจ 3 ดวงและเลือดสีฟ้า?", a: "Octopus", aTh: "ปลาหมึกยักษ์", factTh: "2 ดวงสูบเลือดไปที่เหงือก และอีก 1 ดวงสูบไปเลี้ยงร่างกาย!", factEn: "Two hearts pump to the gills and one to the body." },
-      { q: "In Singapore, what common item has been banned since 1992?", qTh: "ในสิงคโปร์ สิ่งของธรรมดาชนิดใดถูกห้ามขายมาตั้งแต่ปี 1992?", a: "Chewing gum", aTh: "หมากฝรั่ง", factTh: "แบนเพราะมีคนเอาหมากฝรั่งไปแปะเซ็นเซอร์ประตูรถไฟฟ้า MRT!", factEn: "Banned after gum repeatedly jammed MRT train door sensors." },
-      { q: "What do sea otters do while sleeping so they don't drift apart?", qTh: "ตัวนากทะเลทำอย่างไรเวลาหลับเพื่อไม่ให้ลอยแยกออกจากกัน?", a: "They hold hands", aTh: "พวกมันจับมือกันไว้", factTh: "นากทะเลนอนหงายจับมือกันไว้เป็นคู่ๆ เพื่อไม่ให้คลื่นซัดหลงทาง!", factEn: "Sea otters hold paws while floating on their backs to stay together." },
-      { q: "What was the original name of Google before 1997?", qTh: "ชื่อดั้งเดิมของ Google ก่อนปี 1997 คืออะไร?", a: "BackRub", aTh: "แบ็กรับ (BackRub)", factTh: "เพราะระบบวิเคราะห์ Backlinks ของเว็บไซต์!", factEn: "Named BackRub because it ranked pages by analyzing backlinks." },
-      { q: "Which bird can fly backwards?", qTh: "นกชนิดเดียวในโลกที่บินถอยหลังได้คือนกอะไร?", a: "A hummingbird", aTh: "นกฮัมมิงเบิร์ด", factTh: "ข้อต่อหัวไหล่หมุนได้เหมือนเฮลิคอปเตอร์ทำให้บินถอยหลังได้!", factEn: "Ball-and-socket shoulder joints allow figure-eight wing rotation." },
-      { q: "What was Play-Doh originally invented to be?", qTh: "ดินน้ำมัน Play-Doh ถูกประดิษฐ์ขึ้นเพื่อใช้ทำอะไรในตอนแรก?", a: "Wallpaper cleaner", aTh: "น้ำยาเช็ดคราบเขม่าบนวอลเปเปอร์", factTh: "ต่อมาหลานสาวของผู้ผลิตเอาไปให้เด็กอนุบาลปั้นเล่นจนฮิตทั่วโลก!", factEn: "Originally sold to scrub coal soot off wallpaper in the 1930s." }
-    ];
-
-    const FISH_AVATARS = ["🐠", "🐡", "🦈", "🐙", "🦑", "🦀", "🦞", "🐬", "🐳", "🐢"];
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'sounds-fishy-online';
-    const DEFAULT_GITHUB_FIREBASE_CONFIG = {
-      apiKey: "AIzaSyDtSB6KECH-2I9N3Vp5kxjLxg8bIRwVakU",
-      authDomain: "sound-fishy-16e44.firebaseapp.com",
-      projectId: "sound-fishy-16e44",
-      storageBucket: "sound-fishy-16e44.firebasestorage.app",
-      messagingSenderId: "261056134066",
-      appId: "1:261056134066:web:36aec72289aca1d19182ab"
-    };
-
-    let db = null, auth = null, currentUser = null, unsubscribeRoom = null;
-    const onlineState = { isOnlineMode: true, myAvatarIndex: 0, roomCode: null, roomData: null, lastShownToastEventId: null };
-    const gameState = {
-      players: [
-        { id: 1, name: "Player 1", score: 0, avatar: "🐠" },
-        { id: 2, name: "Player 2", score: 0, avatar: "🐡" },
-        { id: 3, name: "Player 3", score: 0, avatar: "🐙" },
-        { id: 4, name: "Player 4", score: 0, avatar: "🦀" }
-      ],
-      totalRounds: 5,
-      currentRound: 1,
-      questionsDeck: [...DEFAULT_QUESTIONS],
-      usedQuestionIndices: new Set(),
-      soundEnabled: true,
-      roundData: { question: null, guesserId: null, blueFishId: null, suspects: [], revealQueue: [], revealIndex: 0, streak: 0, roundEnded: false }
-    };
-
-    async function initCloudBackend(overrideConfig = null) {
-      const statusPill = document.getElementById('cloud-status-pill');
-      try {
-        let config = overrideConfig || window.__CUSTOM_SOUNDS_FISHY_CONFIG__ || DEFAULT_GITHUB_FIREBASE_CONFIG;
-        const app = initializeApp(config);
-        auth = getAuth(app);
-        db = getFirestore(app);
-        const cred = (typeof __initial_auth_token !== 'undefined' && __initial_auth_token)
-          ? await signInWithCustomToken(auth, __initial_auth_token)
-          : await signInAnonymously(auth);
-        currentUser = cred.user;
-        if (statusPill) {
-          statusPill.className = "px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30";
-          statusPill.textContent = "● Online Ready";
-        }
-        return true;
-      } catch (err) {
-        console.error("Cloud init error:", err);
-        if (statusPill) {
-          statusPill.className = "px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-400/30";
-          statusPill.textContent = "● Offline";
-        }
-        return false;
-      }
-    }
-
-    const SFX = {
-      synth: null,
-      init() {
-        if (!this.synth && typeof Tone !== 'undefined') {
-          this.synth = new Tone.PolySynth(Tone.Synth).toDestination();
-          this.synth.volume.value = -8;
-        }
-      },
-      play(type) {
-        if (!gameState.soundEnabled) return;
-        try {
-          if (Tone.context.state !== 'running') Tone.start();
-          this.init();
-          if (!this.synth) return;
-          const now = Tone.now();
-          if (type === 'click') this.synth.triggerAttackRelease("C5", "32n", now);
-          else if (type === 'reveal') this.synth.triggerAttackRelease(["E4", "G4", "B4"], "16n", now);
-          else if (type === 'herring') {
-            this.synth.triggerAttackRelease("C5", "16n", now);
-            this.synth.triggerAttackRelease("E5", "16n", now + 0.08);
-            this.synth.triggerAttackRelease("G5", "8n", now + 0.16);
-          } else if (type === 'bluefish') {
-            this.synth.triggerAttackRelease(["Eb4", "A3"], "8n", now);
-            this.synth.triggerAttackRelease(["D4", "Ab3"], "4n", now + 0.18);
-          } else if (type === 'bank') {
-            this.synth.triggerAttackRelease("G4", "16n", now);
-            this.synth.triggerAttackRelease("C5", "16n", now + 0.08);
-            this.synth.triggerAttackRelease("E5", "16n", now + 0.16);
-            this.synth.triggerAttackRelease("G5", "4n", now + 0.24);
-          }
-        } catch (e) {}
-      }
-    };
-
-    window.onload = async function () {
-      renderPlayerList();
-      updateDeckBadge();
-      await initCloudBackend();
-      const params = new URLSearchParams(window.location.search);
-      const roomParam = params.get('room');
-      if (roomParam) {
-        const cleanCode = roomParam.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
-        if (cleanCode.length === 4) {
-          document.getElementById('join-room-code-input').value = cleanCode;
-          showToast(`Invite code ${cleanCode} loaded! Enter your name and tap Join.`, "info");
-        }
-      }
-    };
-
-    function showScreen(screenId) {
-      ['screen-setup', 'screen-lobby', 'screen-reveal', 'screen-board', 'screen-summary', 'screen-gameover'].forEach(id => {
-        document.getElementById(id).classList.add('hidden');
-      });
-      document.getElementById(screenId).classList.remove('hidden');
-      const inGame = ['screen-reveal', 'screen-board', 'screen-summary'].includes(screenId);
-      document.getElementById('header-scores-btn').classList.toggle('hidden', !inGame);
-      document.getElementById('header-sync-btn').classList.toggle('hidden', !(onlineState.isOnlineMode && onlineState.roomCode && inGame));
-    }
-
-    let toastTimer = null;
-    function showToast(msg, variant = 'info') {
-      const banner = document.getElementById('toast-banner');
-      const content = document.getElementById('toast-content');
-      if (!banner || !content) return;
-      const styles = {
-        info: 'bg-slate-900/95 border-cyan-400/50 text-cyan-100',
-        success: 'bg-emerald-950/95 border-emerald-400/60 text-emerald-200',
-        error: 'bg-rose-950/95 border-rose-400/60 text-rose-200',
-        warning: 'bg-amber-950/95 border-amber-400/60 text-amber-200'
-      };
-      content.className = `px-5 py-3 rounded-2xl shadow-2xl border font-medium text-sm flex items-center gap-2.5 backdrop-blur-md ${styles[variant] || styles.info}`;
-      content.textContent = msg;
-      banner.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => banner.classList.add('hidden'), 3200);
-    }
-
-    function openModal(id) {
-      if (id === 'scoreboard-modal') renderModalScoreboard();
-      document.getElementById(id)?.classList.remove('hidden');
-    }
-    function closeModal(id) { document.getElementById(id)?.classList.add('hidden'); }
-    function toggleSound() {
-      gameState.soundEnabled = !gameState.soundEnabled;
-      document.getElementById('sound-icon').textContent = gameState.soundEnabled ? '🔊' : '🔇';
-    }
-    function confirmReturnHome() {
-      if (!document.getElementById('screen-setup').classList.contains('hidden')) return;
-      openModal('confirm-exit-modal');
-    }
-
-    function getRoomDocRef(code) { return doc(db, 'artifacts', appId, 'public', 'data', 'rooms', code); }
-    function generateRoomCode() {
-      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-      return Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
-    }
-
-    window.switchGameMode = function (mode) {
-      SFX.play('click');
-      onlineState.isOnlineMode = (mode === 'online');
-      document.getElementById('setup-online-panel').classList.toggle('hidden', !onlineState.isOnlineMode);
-      document.getElementById('setup-local-panel').classList.toggle('hidden', onlineState.isOnlineMode);
-      document.getElementById('mode-tab-online').className = onlineState.isOnlineMode
-        ? "py-3 px-3 rounded-xl font-game font-bold text-sm sm:text-base transition flex items-center justify-center gap-2 bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg"
-        : "py-3 px-3 rounded-xl font-game font-bold text-sm sm:text-base transition flex items-center justify-center gap-2 text-slate-400 hover:text-white";
-      document.getElementById('mode-tab-local').className = !onlineState.isOnlineMode
-        ? "py-3 px-3 rounded-xl font-game font-bold text-sm sm:text-base transition flex items-center justify-center gap-2 bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 shadow-lg"
-        : "py-3 px-3 rounded-xl font-game font-bold text-sm sm:text-base transition flex items-center justify-center gap-2 text-slate-400 hover:text-white";
-    };
-
-    window.cycleOnlineAvatar = function () {
-      SFX.play('click');
-      onlineState.myAvatarIndex = (onlineState.myAvatarIndex + 1) % FISH_AVATARS.length;
-      document.getElementById('online-avatar-btn').textContent = FISH_AVATARS[onlineState.myAvatarIndex];
-    };
-
-    window.createOnlineRoom = async function () {
-      if (!currentUser || !db) return showToast("Online server not connected yet.", "error");
-      const name = document.getElementById('online-player-name').value.trim();
-      if (!name) return showToast("Please enter your display name first!", "warning");
-      const code = generateRoomCode();
-      await setDoc(getRoomDocRef(code), {
-        code, hostId: currentUser.uid, status: 'LOBBY', totalRounds: 5, currentRound: 1,
-        players: [{ id: currentUser.uid, name, avatar: FISH_AVATARS[onlineState.myAvatarIndex], score: 0 }],
-        usedIndices: [], roundData: null, summaryData: null, toastEvent: null, updatedAt: Date.now()
-      });
-      subscribeToOnlineRoom(code);
-      SFX.play('bank');
-      showToast(`Room ${code} created!`, "success");
-    };
-
-    window.joinOnlineRoom = async function () {
-      if (!currentUser || !db) return showToast("Online server not connected yet.", "error");
-      const name = document.getElementById('online-player-name').value.trim();
-      const code = document.getElementById('join-room-code-input').value.trim().toUpperCase();
-      if (!name || code.length !== 4) return showToast("Enter your name and 4-letter Room Code!", "warning");
-      const ref = getRoomDocRef(code);
-      const snap = await getDoc(ref);
-      if (!snap.exists()) return showToast(`Room "${code}" not found!`, "error");
-      const data = snap.data();
-      if (!data.players.find(p => p.id === currentUser.uid)) {
-        if (data.status !== 'LOBBY') return showToast("Game already started!", "error");
-        if (data.players.length >= 10) return showToast("Room is full!", "error");
-        await updateDoc(ref, {
-          players: [...data.players, { id: currentUser.uid, name, avatar: FISH_AVATARS[onlineState.myAvatarIndex], score: 0 }],
-          updatedAt: Date.now()
-        });
-      }
-      SFX.play('herring');
-      subscribeToOnlineRoom(code);
-    };
-
-    function subscribeToOnlineRoom(code) {
-      if (unsubscribeRoom) unsubscribeRoom();
-      onlineState.roomCode = code;
-      onlineState.isOnlineMode = true;
-      unsubscribeRoom = onSnapshot(getRoomDocRef(code), (snapshot) => {
-        if (!snapshot.exists()) {
-          showToast("The host closed the room.", "warning");
-          return leaveOnlineRoom(true);
-        }
-        const room = snapshot.data();
-        onlineState.roomData = room;
-        gameState.players = room.players;
-        gameState.totalRounds = room.totalRounds;
-        gameState.currentRound = room.currentRound;
-        if (room.toastEvent && room.toastEvent.id !== onlineState.lastShownToastEventId) {
-          onlineState.lastShownToastEventId = room.toastEvent.id;
-          try {
-            if (room.toastEvent.sfx) SFX.play(room.toastEvent.sfx);
-            if (room.toastEvent.text) showToast(room.toastEvent.text, room.toastEvent.variant || 'info');
-          } catch (e) {}
-        }
-        try {
-          renderOnlineRoomState(room);
-        } catch (err) {
-          console.error("Render error:", err);
-          if (room.status === 'BOARD') showScreen('screen-board');
-          else if (room.status === 'SUMMARY') showScreen('screen-summary');
-          else if (room.status === 'GAMEOVER') showScreen('screen-gameover');
-        }
-      }, () => showToast("Connection lost. Reconnecting...", "error"));
-    }
-
-    window.forceSyncOnlineRoom = async function () {
-      if (!onlineState.roomCode || !db) return;
-      try {
-        const snap = await getDoc(getRoomDocRef(onlineState.roomCode));
-        if (!snap.exists()) return;
-        const room = snap.data();
-        onlineState.roomData = room;
-        gameState.players = room.players;
-        gameState.totalRounds = room.totalRounds;
-        gameState.currentRound = room.currentRound;
-        renderOnlineRoomState(room);
-        showToast("Synced to latest round!", "success");
-      } catch (err) {
-        showToast("Could not sync right now.", "error");
-      }
-    };
-
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && onlineState.isOnlineMode && onlineState.roomCode) {
-        window.forceSyncOnlineRoom();
-      }
-    });
-
-    function renderOnlineRoomState(room) {
-      const isHost = room.hostId === currentUser.uid;
-      if (room.status === 'LOBBY') {
-        document.getElementById('lobby-room-code').textContent = room.code;
-        document.getElementById('lobby-player-count').textContent = room.players.length;
-        document.getElementById('lobby-deck-count').textContent = gameState.questionsDeck.length;
-        const list = document.getElementById('lobby-players-list');
-        list.innerHTML = '';
-        room.players.forEach(p => {
-          const card = document.createElement('div');
-          card.className = 'flex items-center justify-between bg-slate-950/80 border border-slate-800 px-3.5 py-2.5 rounded-xl';
-          card.innerHTML = `<div class="flex items-center gap-2.5"><span class="text-xl">${p.avatar}</span><span class="font-bold text-sm text-white">${escapeHtml(p.name)}</span>${p.id === currentUser.uid ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 font-bold">YOU</span>' : ''}</div>${p.id === room.hostId ? '<span class="text-xs font-bold text-amber-300">👑 Host</span>' : '<span class="text-xs text-slate-500">Ready</span>'}`;
-          list.appendChild(card);
-        });
-        document.querySelectorAll('.online-round-btn').forEach(btn => {
-          btn.className = parseInt(btn.dataset.onlineRounds, 10) === room.totalRounds
-            ? 'online-round-btn py-2 rounded-xl font-game font-bold text-sm border transition bg-amber-500 border-amber-300 text-slate-950'
-            : 'online-round-btn py-2 rounded-xl font-game font-bold text-sm border transition bg-slate-950 border-slate-700 text-slate-300';
-        });
-        document.getElementById('lobby-host-controls').classList.toggle('hidden', !isHost);
-        document.getElementById('lobby-guest-waiting').classList.toggle('hidden', isHost);
-        showScreen('screen-lobby');
-      } else if (room.status === 'BOARD' && room.roundData) {
-        renderOnlineBoard(room);
-      } else if (room.status === 'SUMMARY' && room.summaryData) {
-        renderOnlineSummary(room);
-      } else if (room.status === 'GAMEOVER') {
-        gameState.players = room.players;
-        renderFinalPodium();
-      }
-    }
-
-    window.copyRoomInviteLink = function () {
-      if (!onlineState.roomCode) return;
-      const url = new URL(window.location.href);
-      url.searchParams.set('room', onlineState.roomCode);
-      const temp = document.createElement('input');
-      temp.value = url.toString();
-      document.body.appendChild(temp);
-      temp.select();
-      document.execCommand('copy');
-      document.body.removeChild(temp);
-      SFX.play('click');
-      showToast(`Invite link copied! (Code: ${onlineState.roomCode})`, "success");
-    };
-
-    window.setOnlineRounds = async function (num) {
-      if (!onlineState.roomCode || onlineState.roomData?.hostId !== currentUser.uid) return;
-      await updateDoc(getRoomDocRef(onlineState.roomCode), { totalRounds: num, updatedAt: Date.now() });
-    };
-
-    window.leaveOnlineRoom = async function (silent = false) {
-      if (unsubscribeRoom) { unsubscribeRoom(); unsubscribeRoom = null; }
-      const code = onlineState.roomCode, room = onlineState.roomData;
-      onlineState.roomCode = null; onlineState.roomData = null;
-      if (!silent && code && room && currentUser && db) {
-        try {
-          const remaining = room.players.filter(p => p.id !== currentUser.uid);
-          if (remaining.length > 0) {
-            await updateDoc(getRoomDocRef(code), { players: remaining, hostId: room.hostId === currentUser.uid ? remaining[0].id : room.hostId, updatedAt: Date.now() });
-          }
-        } catch (e) {}
-      }
-      showScreen('screen-setup');
-    };
-
-    window.startOnlineGame = async function () {
-      const room = onlineState.roomData;
-      if (!room || room.hostId !== currentUser.uid) return;
-      if (room.players.length < 3) return showToast("Need at least 3 players!", "warning");
-      await launchOnlineRound(1, room.players.map(p => ({ ...p, score: 0 })), []);
-    };
-
-    async function launchOnlineRound(roundNumber, playersList, usedIndicesList) {
-      const usedSet = new Set(usedIndicesList);
-      if (usedSet.size >= gameState.questionsDeck.length) usedSet.clear();
-      let qIdx;
-      do { qIdx = Math.floor(Math.random() * gameState.questionsDeck.length); } while (usedSet.has(qIdx));
-      usedSet.add(qIdx);
-      const question = gameState.questionsDeck[qIdx];
-      const guesser = playersList[(roundNumber - 1) % playersList.length];
-      const nonGuessers = playersList.filter(p => p.id !== guesser.id);
-      const blueFishPlayer = nonGuessers[Math.floor(Math.random() * nonGuessers.length)];
-      const suspects = nonGuessers.map(p => ({ playerId: p.id, name: p.name, avatar: p.avatar, role: p.id === blueFishPlayer.id ? 'BLUE_FISH' : 'RED_HERRING', eliminated: false }));
-      await updateDoc(getRoomDocRef(onlineState.roomCode), {
-        status: 'BOARD', currentRound: roundNumber, players: playersList, usedIndices: Array.from(usedSet),
-        roundData: { question, guesserId: guesser.id, blueFishId: blueFishPlayer.id, suspects, streak: 0, roundEnded: false },
-        summaryData: null,
-        toastEvent: { id: Date.now(), sfx: 'reveal', text: `Round ${roundNumber} started! Check your secret role!`, variant: 'info' },
-        updatedAt: Date.now()
-      });
-    }
-
-    function renderOnlineBoard(room) {
-      const { question, guesserId, blueFishId, suspects, streak, roundEnded } = room.roundData;
-      const guesser = room.players.find(p => p.id === guesserId) || room.players[0];
-      const amIGuesser = currentUser.uid === guesserId;
-      const amIBlueFish = currentUser.uid === blueFishId;
-      document.getElementById('board-round-num').textContent = room.currentRound;
-      document.getElementById('board-total-rounds').textContent = room.totalRounds;
-      document.getElementById('board-guesser-name').textContent = `${guesser.avatar} ${guesser.name}`;
-      document.getElementById('board-guesser-instruction').textContent = amIGuesser ? "YOU (คนทาย)" : guesser.name;
-      document.getElementById('board-question-th').textContent = question.qTh || question.q;
-      document.getElementById('board-question-text').textContent = question.q;
-
-      const roleBanner = document.getElementById('online-my-role-banner');
-      roleBanner.classList.remove('hidden');
-      if (amIGuesser) {
-        roleBanner.className = "mb-3 rounded-2xl p-4 border-2 bg-amber-500/15 border-amber-400/50 text-amber-100";
-        roleBanner.innerHTML = `<div class="text-xs font-bold text-amber-300 mb-1">🕵️ YOUR SECRET ROLE: THE GUESSER</div><p class="text-xs sm:text-sm">ฟังเพื่อนๆ ตอบใน Discord แล้วจิ้มคัดคนที่คิดว่าโกหกออกทีละคน!</p>`;
-      } else if (amIBlueFish) {
-        roleBanner.className = "mb-3 rounded-2xl p-4 border-2 bg-cyan-950/90 border-cyan-400 shadow-lg";
-        roleBanner.innerHTML = `<div class="text-xs font-bold text-cyan-300 mb-1">🐟 YOUR SECRET ROLE: BLUE FISH (คำตอบจริง!)</div><div class="text-lg font-bold text-white">✅ ${escapeHtml(question.aTh || question.a)}</div><div class="text-xs text-cyan-200/85">(${escapeHtml(question.a)})</div>`;
-      } else {
-        roleBanner.className = "mb-3 rounded-2xl p-4 border-2 bg-rose-950/75 border-rose-500/60 text-rose-100";
-        roleBanner.innerHTML = `<div class="text-xs font-bold text-rose-300 mb-1">🐡 YOUR SECRET ROLE: RED HERRING (สายบลัฟ!)</div><p class="text-xs sm:text-sm">แต่งคำตอบปลอมๆ ให้เนียนที่สุดเพื่อหลอก <strong>${escapeHtml(guesser.name)}</strong>!</p>`;
-      }
-
-      const grid = document.getElementById('suspects-grid');
-      grid.innerHTML = '';
-      suspects.forEach((s, index) => {
-        const isBlue = s.role === 'BLUE_FISH';
-        const card = document.createElement('div');
-        card.className = `perspective-1000 h-44 sm:h-52 select-none ${amIGuesser && !s.eliminated ? 'cursor-pointer' : 'cursor-default'} ${s.eliminated ? 'card-flipped' : ''}`;
-        card.onclick = () => handleEliminateSuspect(index);
-        card.innerHTML = `<div class="card-inner"><div class="card-front bg-gradient-to-b from-slate-800 to-slate-900 border-2 ${amIGuesser ? 'border-cyan-500/50' : 'border-slate-700'} shadow-xl p-4 flex flex-col items-center justify-between"><div class="text-[10px] font-bold text-cyan-400/80">Suspect #${index + 1}</div><div class="text-4xl sm:text-5xl">${s.avatar}</div><div class="font-game font-bold text-base text-white truncate">${escapeHtml(s.name)}</div></div><div class="card-back ${isBlue ? 'bg-gradient-to-b from-cyan-600 to-blue-800 border-cyan-300' : 'bg-gradient-to-b from-rose-600 to-red-900 border-rose-300'} border-2 shadow-xl p-4 flex flex-col items-center justify-between text-white"><div class="text-[10px] font-bold">${escapeHtml(s.name)}</div><div class="text-4xl sm:text-5xl">${isBlue ? '🐟' : '🐡'}</div><div class="font-game font-bold">${isBlue ? 'BLUE FISH!' : 'RED HERRING!'}</div></div></div>`;
-        grid.appendChild(card);
-      });
-
-      const totalHerrings = suspects.filter(s => s.role === 'RED_HERRING').length;
-      document.getElementById('streak-points').textContent = streak;
-      document.getElementById('herrings-caught').textContent = streak;
-      document.getElementById('herrings-total').textContent = totalHerrings;
-      const bankBtn = document.getElementById('bank-points-btn');
-      if (amIGuesser) {
-        bankBtn.disabled = streak === 0 || roundEnded;
-        bankBtn.innerHTML = `💰 Bank +<span id="bank-btn-amount">${streak}</span> & End Round`;
-      } else {
-        bankBtn.disabled = true;
-        bankBtn.textContent = `⏳ ${guesser.name} is choosing...`;
-      }
-      showScreen('screen-board');
-    }
-
-    function renderOnlineSummary(room) {
-      const { question, blueFishId, outcomeType, title, subtitle, emoji, pointsBreakdown, verdict } = room.summaryData || {};
-      const blueFish = room.players.find(p => p.id === blueFishId) || { name: 'Blue Fish', avatar: '🐟' };
-      document.getElementById('summary-round-num').textContent = room.currentRound;
-      document.getElementById('summary-total-rounds').textContent = room.totalRounds;
-      document.getElementById('summary-emoji').textContent = emoji || '🎉';
-      document.getElementById('summary-title').textContent = title || 'Round Complete';
-      document.getElementById('summary-subtitle').textContent = subtitle || '';
-      document.getElementById('summary-blue-fish-player').textContent = `${blueFish.avatar} ${blueFish.name}`;
-      document.getElementById('roast-player-name').textContent = blueFish.name;
-      if (question) {
-        document.getElementById('summary-real-answer-th').textContent = question.aTh || question.a || '';
-        document.getElementById('summary-real-answer').textContent = question.a || '';
-        document.getElementById('summary-fact-th').textContent = question.factTh || '';
-        document.getElementById('summary-fact-en').textContent = question.factEn || '';
-      }
-      document.getElementById('summary-outcome-banner').className = outcomeType === 'BLUE_FISH_WIN'
-        ? 'text-center p-5 rounded-2xl mb-6 border bg-cyan-500/20 border-cyan-400/50 text-cyan-100'
-        : 'text-center p-5 rounded-2xl mb-6 border bg-emerald-500/20 border-emerald-400/50 text-emerald-100';
-      const pointsList = document.getElementById('summary-points-list');
-      pointsList.innerHTML = '';
-      (pointsBreakdown || []).forEach(entry => {
-        const row = document.createElement('div');
-        row.className = 'flex items-center justify-between bg-slate-950/75 border border-slate-800 px-4 py-2.5 rounded-xl text-sm';
-        row.innerHTML = `<span class="font-bold text-white">${entry.avatar || '🐟'} ${escapeHtml(entry.name)}</span><span class="font-game font-bold ${entry.delta > 0 ? 'text-emerald-400' : 'text-slate-400'}">${entry.delta > 0 ? `+${entry.delta}` : '0'} pts (Total: ${entry.total})</span>`;
-        pointsList.appendChild(row);
-      });
-      const reaction = document.getElementById('verdict-reaction-banner');
-      if (verdict === 'nailed') {
-        reaction.className = 'mt-3 text-center text-xs sm:text-sm font-bold py-2 px-3 rounded-lg bg-emerald-500/25 text-emerald-200';
-        reaction.textContent = `🎯 โหวตแล้ว: ${blueFish.name} เล่าตรงปกเป๊ะ!`;
-        reaction.classList.remove('hidden');
-      } else if (verdict === 'butchered') {
-        reaction.className = 'mt-3 text-center text-xs sm:text-sm font-bold py-2 px-3 rounded-lg bg-rose-500/25 text-rose-200';
-        reaction.textContent = `💀 โหวตแล้ว: ${blueFish.name} แถจนสีข้างถลอก!`;
-        reaction.classList.remove('hidden');
-      } else {
-        reaction.classList.add('hidden');
-      }
-      const isHost = room.hostId === currentUser?.uid;
-      const nextBtn = document.getElementById('next-round-btn');
-      nextBtn.disabled = !isHost;
-      nextBtn.textContent = isHost
-        ? (room.currentRound < room.totalRounds ? `Start Round ${room.currentRound + 1} ➡️` : '🏆 Show Final Standings')
-        : '⏳ Waiting for Host to start next round...';
-      showScreen('screen-summary');
-    }
-
-    async function handleEliminateSuspect(index) {
-      if (onlineState.isOnlineMode && onlineState.roomData) {
-        const room = onlineState.roomData, rd = room.roundData;
-        if (!rd || rd.roundEnded || currentUser.uid !== rd.guesserId || rd.suspects[index]?.eliminated) return;
-        const suspect = rd.suspects[index];
-        const updatedSuspects = rd.suspects.map((s, i) => i === index ? { ...s, eliminated: true } : s);
-        if (suspect.role === 'BLUE_FISH') {
-          const updatedPlayers = room.players.map(p => p.id === rd.blueFishId ? { ...p, score: p.score + 2 } : p);
-          await updateDoc(getRoomDocRef(onlineState.roomCode), {
-            status: 'SUMMARY', players: updatedPlayers, roundData: { ...rd, suspects: updatedSuspects, roundEnded: true },
-            summaryData: {
-              question: rd.question, blueFishId: rd.blueFishId, outcomeType: 'BLUE_FISH_WIN', title: 'Hit the Blue Fish!',
-              subtitle: `The Guesser accidentally eliminated ${suspect.name}! Blue Fish wins +2 pts!`, emoji: '🐟',
-              pointsBreakdown: updatedPlayers.map(p => ({ name: p.name, avatar: p.avatar, delta: p.id === rd.blueFishId ? 2 : 0, total: p.score })), verdict: null
-            },
-            toastEvent: { id: Date.now(), sfx: 'bluefish', text: `Oh no! Hit the Blue Fish (${suspect.name})!`, variant: 'error' },
-            updatedAt: Date.now()
-          });
-        } else {
-          await updateDoc(getRoomDocRef(onlineState.roomCode), {
-            roundData: { ...rd, suspects: updatedSuspects, streak: rd.streak + 1 },
-            toastEvent: { id: Date.now(), sfx: 'herring', text: `Caught Red Herring: ${suspect.name}! (+1 pt)`, variant: 'success' },
-            updatedAt: Date.now()
-          });
-        }
-        return;
-      }
-      const rd = gameState.roundData;
-      if (rd.roundEnded || rd.suspects[index]?.eliminated) return;
-      const suspect = rd.suspects[index];
-      suspect.eliminated = true;
-      if (suspect.role === 'BLUE_FISH') {
-        rd.roundEnded = true; SFX.play('bluefish');
-        const bf = gameState.players.find(p => p.id === rd.blueFishId);
-        if (bf) bf.score += 2;
-        renderOnlineSummary({ currentRound: gameState.currentRound, totalRounds: gameState.totalRounds, players: gameState.players, hostId: currentUser?.uid, summaryData: { question: rd.question, blueFishId: rd.blueFishId, outcomeType: 'BLUE_FISH_WIN', title: 'Hit the Blue Fish!', subtitle: `${suspect.name} had the real answer!`, emoji: '🐟', pointsBreakdown: gameState.players.map(p => ({ name: p.name, avatar: p.avatar, delta: p.id === rd.blueFishId ? 2 : 0, total: p.score })), verdict: null } });
-      } else { rd.streak += 1; SFX.play('herring'); renderLocalBoard(); }
-    }
-
-    async function bankPointsAndEndRound() {
-      if (onlineState.isOnlineMode && onlineState.roomData) {
-        const room = onlineState.roomData, rd = room.roundData;
-        if (!rd || rd.roundEnded || currentUser.uid !== rd.guesserId || rd.streak === 0) return;
-        const updatedPlayers = room.players.map(p => p.id === rd.guesserId ? { ...p, score: p.score + rd.streak } : p);
-        await updateDoc(getRoomDocRef(onlineState.roomCode), {
-          status: 'SUMMARY', players: updatedPlayers, roundData: { ...rd, roundEnded: true },
-          summaryData: {
-            question: rd.question, blueFishId: rd.blueFishId, outcomeType: 'GUESSER_WIN', title: `Banked +${rd.streak} pts!`,
-            subtitle: 'Great bluff hunting!', emoji: '💰',
-            pointsBreakdown: updatedPlayers.map(p => ({ name: p.name, avatar: p.avatar, delta: p.id === rd.guesserId ? rd.streak : 0, total: p.score })), verdict: null
-          },
-          toastEvent: { id: Date.now(), sfx: 'bank', text: `Guesser banked +${rd.streak} pts!`, variant: 'success' },
-          updatedAt: Date.now()
-        });
-        return;
-      }
-      const rd = gameState.roundData;
-      if (rd.streak === 0) return;
-      rd.roundEnded = true; SFX.play('bank');
-      const guesser = gameState.players.find(p => p.id === rd.guesserId);
-      if (guesser) guesser.score += rd.streak;
-      renderOnlineSummary({ currentRound: gameState.currentRound, totalRounds: gameState.totalRounds, players: gameState.players, hostId: currentUser?.uid, summaryData: { question: rd.question, blueFishId: rd.blueFishId, outcomeType: 'GUESSER_WIN', title: `Banked +${rd.streak} pts!`, subtitle: 'Great bluff hunting!', emoji: '💰', pointsBreakdown: gameState.players.map(p => ({ name: p.name, avatar: p.avatar, delta: p.id === rd.guesserId ? rd.streak : 0, total: p.score })), verdict: null } });
-    }
-
-    async function castBlueFishVerdict(choice) {
-      SFX.play('click');
-      if (onlineState.isOnlineMode && onlineState.roomCode && onlineState.roomData?.summaryData) {
-        await updateDoc(getRoomDocRef(onlineState.roomCode), { 'summaryData.verdict': choice, updatedAt: Date.now() });
-        return;
-      }
-      const reaction = document.getElementById('verdict-reaction-banner');
-      reaction.className = choice === 'nailed' ? 'mt-3 text-center text-xs sm:text-sm font-bold py-2 px-3 rounded-lg bg-emerald-500/25 text-emerald-200' : 'mt-3 text-center text-xs sm:text-sm font-bold py-2 px-3 rounded-lg bg-rose-500/25 text-rose-200';
-      reaction.textContent = choice === 'nailed' ? '🎯 โหวตแล้ว: เล่าตรงปกเป๊ะ!' : '💀 โหวตแล้ว: แถจนสีข้างถลอก!';
-      reaction.classList.remove('hidden');
-    }
-
-    async function proceedToNextRound() {
-      if (onlineState.isOnlineMode && onlineState.roomData) {
-        const room = onlineState.roomData;
-        if (room.hostId !== currentUser.uid) return;
-        const nextBtn = document.getElementById('next-round-btn');
-        if (nextBtn) nextBtn.disabled = true;
-        try {
-          SFX.play('click');
-          if (room.currentRound < room.totalRounds) await launchOnlineRound(room.currentRound + 1, room.players, room.usedIndices || []);
-          else await updateDoc(getRoomDocRef(onlineState.roomCode), { status: 'GAMEOVER', toastEvent: { id: Date.now(), sfx: 'bank', text: null }, updatedAt: Date.now() });
-        } catch (err) {
-          if (nextBtn) nextBtn.disabled = false;
-          showToast("Failed to start next round. Tap again!", "error");
-        }
-        return;
-      }
-      if (gameState.currentRound < gameState.totalRounds) { gameState.currentRound += 1; setupRound(); }
-      else renderFinalPodium();
-    }
-
-    function handleAddPlayer(e) {
-      e.preventDefault();
-      const input = document.getElementById('new-player-input'), name = input.value.trim();
-      if (!name || gameState.players.length >= 10) return;
-      gameState.players.push({ id: Date.now(), name, score: 0, avatar: FISH_AVATARS[gameState.players.length % FISH_AVATARS.length] });
-      input.value = ''; renderPlayerList();
-    }
-    function updatePlayerName(id, name) { const p = gameState.players.find(pl => pl.id === id); if (p && name.trim()) p.name = name.trim(); }
-    function removePlayer(id) { if (gameState.players.length <= 3) return showToast("Min 3 players!", "warning"); gameState.players = gameState.players.filter(p => p.id !== id); renderPlayerList(); }
-    function renderPlayerList() {
-      const list = document.getElementById('player-list');
-      if (!list) return;
-      document.getElementById('player-count').textContent = gameState.players.length;
-      list.innerHTML = '';
-      gameState.players.forEach(p => {
-        const row = document.createElement('div');
-        row.className = 'flex items-center gap-2 bg-slate-900 border border-slate-800 px-3 py-2 rounded-xl';
-        row.innerHTML = `<span class="text-lg">${p.avatar}</span><input type="text" value="${escapeHtml(p.name)}" maxlength="18" onchange="updatePlayerName(${p.id}, this.value)" class="flex-1 bg-transparent text-sm font-semibold text-white focus:outline-none" /><button type="button" onclick="removePlayer(${p.id})" class="text-rose-400 font-bold px-1.5">✕</button>`;
-        list.appendChild(row);
-      });
-    }
-    function selectRounds(num) {
-      gameState.totalRounds = num;
-      document.querySelectorAll('.round-btn').forEach(btn => {
-        btn.className = parseInt(btn.dataset.rounds, 10) === num ? 'round-btn py-2.5 rounded-xl font-game font-bold text-base border transition bg-amber-500 border-amber-300 text-slate-950 shadow-lg' : 'round-btn py-2.5 rounded-xl font-game font-bold text-base border transition bg-slate-900 border-slate-700 text-slate-300';
-      });
-    }
-    function updateDeckBadge() {
-      document.getElementById('deck-count-badge').textContent = `${gameState.questionsDeck.length} Questions`;
-      document.getElementById('lobby-deck-count').textContent = gameState.questionsDeck.length;
-    }
-    function handleAddCustomQuestion(e) {
-      e.preventDefault();
-      const qTh = document.getElementById('custom-q-th-input').value.trim();
-      const q = document.getElementById('custom-q-input').value.trim() || qTh;
-      const aTh = document.getElementById('custom-a-th-input').value.trim();
-      const a = document.getElementById('custom-a-input').value.trim() || aTh;
-      if (!qTh || !aTh) return;
-      gameState.questionsDeck.push({ q, qTh, a, aTh, factTh: document.getElementById('custom-fact-th-input').value.trim(), factEn: document.getElementById('custom-fact-en-input').value.trim() });
-      updateDeckBadge(); closeModal('custom-question-modal'); e.target.reset(); showToast("Custom question added!", "success");
-    }
-    function startGame() { onlineState.isOnlineMode = false; gameState.currentRound = 1; gameState.usedQuestionIndices.clear(); gameState.players.forEach(p => { p.score = 0; }); setupRound(); }
-    function setupRound() {
-      if (gameState.usedQuestionIndices.size >= gameState.questionsDeck.length) gameState.usedQuestionIndices.clear();
-      let qIdx; do { qIdx = Math.floor(Math.random() * gameState.questionsDeck.length); } while (gameState.usedQuestionIndices.has(qIdx));
-      gameState.usedQuestionIndices.add(qIdx);
-      const question = gameState.questionsDeck[qIdx], guesser = gameState.players[(gameState.currentRound - 1) % gameState.players.length];
-      const nonGuessers = gameState.players.filter(p => p.id !== guesser.id), blueFish = nonGuessers[Math.floor(Math.random() * nonGuessers.length)];
-      gameState.roundData = { question, guesserId: guesser.id, blueFishId: blueFish.id, suspects: nonGuessers.map(p => ({ playerId: p.id, name: p.name, avatar: p.avatar, role: p.id === blueFish.id ? 'BLUE_FISH' : 'RED_HERRING', eliminated: false })), revealQueue: [...gameState.players], revealIndex: 0, streak: 0, roundEnded: false };
-      renderRevealStep(); showScreen('screen-reveal');
-    }
-    function renderRevealStep() {
-      const { revealQueue, revealIndex } = gameState.roundData, p = revealQueue[revealIndex];
-      document.getElementById('reveal-round-num').textContent = gameState.currentRound;
-      document.getElementById('reveal-total-rounds').textContent = gameState.totalRounds;
-      document.getElementById('pass-player-name').textContent = `${p.avatar} ${p.name}`;
-      document.getElementById('reveal-step-current').textContent = revealIndex + 1;
-      document.getElementById('reveal-step-total').textContent = revealQueue.length;
-      document.getElementById('reveal-pass-card').classList.remove('hidden');
-      document.getElementById('reveal-secret-card').classList.add('hidden');
-    }
-    function revealCurrentPlayerRole() {
-      const { revealQueue, revealIndex, guesserId, blueFishId, question } = gameState.roundData, p = revealQueue[revealIndex];
-      SFX.play('reveal');
-      document.getElementById('secret-player-name').textContent = p.name;
-      document.getElementById('secret-question-th').textContent = question.qTh || question.q;
-      document.getElementById('secret-question-text').textContent = question.q;
-      const box = document.getElementById('secret-instruction-box');
-      if (p.id === guesserId) {
-        document.getElementById('role-emoji').textContent = '🕵️'; document.getElementById('role-title').textContent = 'THE GUESSER'; box.className = 'rounded-2xl p-4 mb-6 text-left border bg-amber-500/15 border-amber-400/40 text-amber-100'; box.textContent = 'Wait for answers, then eliminate the Red Herrings.';
-      } else if (p.id === blueFishId) {
-        document.getElementById('role-emoji').textContent = '🐟'; document.getElementById('role-title').textContent = 'BLUE FISH (TRUE ANSWER)'; box.className = 'rounded-2xl p-4 mb-6 text-left border bg-cyan-950/90 border-cyan-400 text-white'; box.innerHTML = `<div class="font-bold text-lg">✅ ${escapeHtml(question.aTh || question.a)}</div><div class="text-xs text-cyan-200">${escapeHtml(question.a)}</div>`;
-      } else {
-        document.getElementById('role-emoji').textContent = '🐡'; document.getElementById('role-title').textContent = 'RED HERRING (BLUFF)'; box.className = 'rounded-2xl p-4 mb-6 text-left border bg-rose-950/75 border-rose-500/50 text-rose-100'; box.textContent = 'Make up a convincing fake answer!';
-      }
-      document.getElementById('reveal-pass-card').classList.add('hidden');
-      document.getElementById('reveal-secret-card').classList.remove('hidden');
-    }
-    function hideAndPassNext() {
-      gameState.roundData.revealIndex += 1;
-      if (gameState.roundData.revealIndex < gameState.roundData.revealQueue.length) renderRevealStep();
-      else renderLocalBoard();
-    }
-    function renderLocalBoard() {
-      const { question, guesserId, suspects, streak } = gameState.roundData, guesser = gameState.players.find(p => p.id === guesserId);
-      document.getElementById('online-my-role-banner').classList.add('hidden');
-      document.getElementById('board-round-num').textContent = gameState.currentRound;
-      document.getElementById('board-total-rounds').textContent = gameState.totalRounds;
-      document.getElementById('board-guesser-name').textContent = `${guesser.avatar} ${guesser.name}`;
-      document.getElementById('board-guesser-instruction').textContent = guesser.name;
-      document.getElementById('board-question-th').textContent = question.qTh || question.q;
-      document.getElementById('board-question-text').textContent = question.q;
-      const grid = document.getElementById('suspects-grid'); grid.innerHTML = '';
-      suspects.forEach((s, index) => {
-        const isBlue = s.role === 'BLUE_FISH', card = document.createElement('div');
-        card.className = `perspective-1000 h-44 sm:h-52 select-none cursor-pointer ${s.eliminated ? 'card-flipped' : ''}`;
-        card.onclick = () => handleEliminateSuspect(index);
-        card.innerHTML = `<div class="card-inner"><div class="card-front bg-gradient-to-b from-slate-800 to-slate-900 border-2 border-cyan-500/50 p-4 flex flex-col items-center justify-between"><div class="text-xs font-bold text-cyan-400">Suspect #${index + 1}</div><div class="text-4xl">${s.avatar}</div><div class="font-game font-bold text-white">${escapeHtml(s.name)}</div></div><div class="card-back ${isBlue ? 'bg-cyan-700 border-cyan-300' : 'bg-rose-700 border-rose-300'} border-2 p-4 flex flex-col items-center justify-between text-white"><div class="text-xs font-bold">${escapeHtml(s.name)}</div><div class="text-4xl">${isBlue ? '🐟' : '🐡'}</div><div class="font-game font-bold">${isBlue ? 'BLUE FISH!' : 'RED HERRING!'}</div></div></div>`;
-        grid.appendChild(card);
-      });
-      document.getElementById('streak-points').textContent = streak;
-      document.getElementById('herrings-caught').textContent = streak;
-      document.getElementById('herrings-total').textContent = suspects.filter(s => s.role === 'RED_HERRING').length;
-      document.getElementById('bank-btn-amount').textContent = streak;
-      document.getElementById('bank-points-btn').disabled = streak === 0;
-      showScreen('screen-board');
-    }
-    function renderModalScoreboard() {
-      const container = document.getElementById('modal-leaderboard-list'); container.innerHTML = '';
-      [...gameState.players].sort((a, b) => b.score - a.score).forEach((p, idx) => {
-        container.innerHTML += `<div class="flex items-center justify-between bg-slate-950/80 border border-slate-800 px-4 py-3 rounded-xl"><div class="flex items-center gap-3"><span class="font-game font-bold text-sm w-6 text-slate-400">#${idx + 1}</span><span class="text-xl">${p.avatar}</span><span class="font-bold text-white text-sm">${escapeHtml(p.name)}</span></div><span class="font-game font-bold text-amber-300 text-base">${p.score} pts</span></div>`;
-      });
-    }
-    function renderFinalPodium() {
-      SFX.play('bank');
-      const sorted = [...gameState.players].sort((a, b) => b.score - a.score), topScore = sorted[0].score, winners = sorted.filter(p => p.score === topScore);
-      document.getElementById('winner-headline').textContent = winners.length === 1 ? `${winners[0].avatar} ${winners[0].name} Wins!` : `It's a Tie! ${winners.map(w => w.name).join(' & ')} Win!`;
-      const board = document.getElementById('final-leaderboard'); board.innerHTML = '';
-      sorted.forEach((p, idx) => {
-        const badge = ['🥇', '🥈', '🥉'][idx] || `#${idx + 1}`, isTop = p.score === topScore;
-        board.innerHTML += `<div class="flex items-center justify-between px-5 py-3.5 rounded-2xl border ${isTop ? 'bg-gradient-to-r from-amber-500/25 to-yellow-500/10 border-amber-400/60 shadow-lg' : 'bg-slate-950/70 border-slate-800'}"><div class="flex items-center gap-3"><span class="text-2xl font-game">${badge}</span><span class="text-2xl">${p.avatar}</span><span class="font-bold text-base sm:text-lg text-white">${escapeHtml(p.name)}</span></div><div class="font-game font-bold text-xl ${isTop ? 'text-amber-300' : 'text-cyan-300'}">${p.score} pts</div></div>`;
-      });
-      showScreen('screen-gameover');
-    }
-    function playAgainSamePlayers() { startGame(); }
-    function resetToSetup() { closeModal('confirm-exit-modal'); SFX.play('click'); renderPlayerList(); showScreen('screen-setup'); }
-    function escapeHtml(str) { const div = document.createElement('div'); div.textContent = str; return div.innerHTML; }
-
-    window.saveCustomCloudConfig = async function (e) {
-      e.preventDefault();
-      try {
-        const parsed = JSON.parse(document.getElementById('custom-cloud-json-input').value.trim());
-        window.__CUSTOM_SOUNDS_FISHY_CONFIG__ = parsed;
-        if (await initCloudBackend(parsed)) { closeModal('cloud-config-modal'); showToast("Connected!", "success"); }
-      } catch (err) { showToast("Invalid JSON config.", "error"); }
-    };
-
-    Object.assign(window, { openModal, closeModal, toggleSound, confirmReturnHome, handleAddPlayer, updatePlayerName, removePlayer, selectRounds, handleAddCustomQuestion, startGame, revealCurrentPlayerRole, hideAndPassNext, handleEliminateSuspect, bankPointsAndEndRound, castBlueFishVerdict, proceedToNextRound, playAgainSamePlayers, resetToSetup });
-  </script>
+  <script type="module" src="./game.js"></script>
 </body>
 </html>
